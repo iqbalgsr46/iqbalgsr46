@@ -4,7 +4,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/typing-hi-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="./assets/typing-hi-light.svg" />
-    <img alt="Hi 👋, I'm Iqbaal" src="./assets/typing-hi-dark.svg" width="500" height="60" />
+    <img alt="Hi 👋, I'm Iqbaal" src="./assets/typing-hi-dark.svg" width="850" />
   </picture>
 </h1>
 <h3 align="center">A passionate frontend development from Subang Indonesia</h3>
