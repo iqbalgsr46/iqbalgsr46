@@ -1,0 +1,43 @@
+name: Update Wrapped Profile Stats
+
+on:
+  schedule:
+    # Refresh every 30 minutes
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/**"
+      - ".github/workflows/wrapped.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  wrapped:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate realtime Wrapped SVGs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/generate_wrapped.py --username "${{ github.repository_owner }}" --out-dir dist/wrapped
+
+      - name: Deploy SVGs to wrapped branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist/wrapped
+          publish_branch: wrapped
+          commit_message: "chore: refresh realtime wrapped stats [skip ci]"

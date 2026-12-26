@@ -1,0 +1,698 @@
+#!/usr/bin/env python3
+"""Generate realtime GitHub Wrapped SVG cards using pure Python stdlib."""
+
+import argparse
+import base64
+import datetime
+import html
+import json
+import os
+import re
+import urllib.request
+from collections import defaultdict
+
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+FONTS_DIR = os.path.join(SCRIPT_DIR, "fonts")
+WIB = datetime.timezone(datetime.timedelta(hours=7))
+NOW_WIB = datetime.datetime.now(WIB)
+
+WIDTH = 880
+DISPLAY_FONT = "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+MONO_FONT = "'Space Mono', 'JetBrains Mono', Consolas, monospace"
+
+MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+MONTH_UPPER = [m.upper() for m in MONTH_SHORT]
+WEEKDAY_SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+WEEKDAY_UPPER = [d.upper() for d in WEEKDAY_SHORT]
+WEEKDAY_PLURAL = ["MONDAYS", "TUESDAYS", "WEDNESDAYS", "THURSDAYS", "FRIDAYS", "SATURDAYS", "SUNDAYS"]
+
+LANG_COLORS = {
+    "JavaScript": "#DDFB3F",
+    "TypeScript": "#FF68B6",
+    "PHP": "#D0C2FF",
+    "CSS": "#FF6A2B",
+    "Java": "#0C21F5",
+    "Python": "#5EEAD4",
+    "HTML": "#FF8A7A",
+    "PLpgSQL": "#FFE14D",
+    "Shell": "#86EFAC",
+    "Dockerfile": "#60A5FA",
+}
+FALLBACK_PALETTE = ["#DDFB3F", "#FF68B6", "#D0C2FF", "#FF6A2B", "#0C21F5", "#5EEAD4"]
+
+
+def load_font_css():
+    def b64(name):
+        with open(os.path.join(FONTS_DIR, name), "rb") as f:
+            return base64.b64encode(f.read()).decode("ascii")
+
+    return f"""
+  <style>
+    @font-face {{
+      font-family: 'Plus Jakarta Sans';
+      font-style: normal;
+      font-weight: 800;
+      font-display: fallback;
+      src: url(data:font/truetype;base64,{b64("jakarta800.ttf")}) format("truetype");
+    }}
+    @font-face {{
+      font-family: 'Plus Jakarta Sans';
+      font-style: normal;
+      font-weight: 600;
+      font-display: fallback;
+      src: url(data:font/truetype;base64,{b64("jakarta600.ttf")}) format("truetype");
+    }}
+    @font-face {{
+      font-family: 'Space Mono';
+      font-style: normal;
+      font-weight: 400;
+      font-display: fallback;
+      src: url(data:font/truetype;base64,{b64("spacemono400.ttf")}) format("truetype");
+    }}
+  </style>"""
+
+
+def http_get(url, token=None, accept=None, timeout=20):
+    headers = {"User-Agent": "iqbalgsr46-wrapped-generator/2.0"}
+    if token and "api.github.com" in url:
+        headers["Authorization"] = f"Bearer {token}"
+    if accept:
+        headers["Accept"] = accept
+    req = urllib.request.Request(url, headers=headers)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read().decode("utf-8")
+
+
+def fetch_all_repos(username, token=None):
+    repos = []
+    page = 1
+    while True:
+        batch = json.loads(
+            http_get(
+                f"https://api.github.com/users/{username}/repos?per_page=100&type=owner&sort=pushed&page={page}",
+                token=token,
+                accept="application/vnd.github+json",
+            )
+        )
+        if not batch:
+            break
+        repos.extend(batch)
+        if len(batch) < 100:
+            break
+        page += 1
+    return repos
+
+
+def fetch_stats(username, token=None):
+    year = NOW_WIB.year
+    today_str = NOW_WIB.date().isoformat()
+
+    user = json.loads(
+        http_get(
+            f"https://api.github.com/users/{username}",
+            token=token,
+            accept="application/vnd.github+json",
+        )
+    )
+    repos = fetch_all_repos(username, token=token)
+
+    # Real language byte breakdown across non-fork owned repos
+    lang_bytes = defaultdict(int)
+    for r in repos:
+        if r.get("fork"):
+            continue
+        try:
+            langs = json.loads(
+                http_get(r["languages_url"], token=token, accept="application/vnd.github+json")
+            )
+            for k, v in langs.items():
+                lang_bytes[k] += v
+        except Exception as exc:
+            print(f"WARN: skipping languages for {r.get('name')}: {exc}")
+
+    # Real daily contributions calendar from GitHub
+    contrib_html = http_get(
+        f"https://github.com/users/{username}/contributions?from={year}-01-01&to={year}-12-31"
+    )
+    id_to_date = {}
+    for m in re.finditer(r'data-date="(\d{4}-\d{2}-\d{2})"[^>]*id="(contribution-day-component-[^"]+)"', contrib_html):
+        id_to_date[m.group(2)] = m.group(1)
+    if not id_to_date:
+        for m in re.finditer(r'id="(contribution-day-component-[^"]+)"[^>]*data-date="(\d{4}-\d{2}-\d{2})"', contrib_html):
+            id_to_date[m.group(1)] = m.group(2)
+
+    daily = {}
+    for m in re.finditer(r'for="(contribution-day-component-[^"]+)"[^>]*>([^<]+)</tool-tip>', contrib_html):
+        cid, text = m.group(1), m.group(2).strip()
+        date_str = id_to_date.get(cid)
+        if not date_str:
+            continue
+        if text.startswith("No "):
+            cnt = 0
+        else:
+            cm = re.match(r"(\d+)\s+contribution", text)
+            cnt = int(cm.group(1)) if cm else 0
+        daily[date_str] = cnt
+
+    sorted_dates = sorted(d for d in daily if d.startswith(f"{year}-"))
+    total_contributions = sum(daily[d] for d in sorted_dates)
+    elapsed_dates = [d for d in sorted_dates if d <= today_str] or sorted_dates
+    active_dates = [d for d in elapsed_dates if daily[d] > 0]
+
+    monthly = [0] * 12
+    weekday_totals = [0] * 7
+    for d in sorted_dates:
+        dt = datetime.date.fromisoformat(d)
+        monthly[dt.month - 1] += daily[d]
+        weekday_totals[dt.weekday()] += daily[d]
+
+    best_mo_idx = max(range(12), key=lambda i: monthly[i])
+    best_wd_idx = max(range(7), key=lambda i: weekday_totals[i])
+
+    # Streaks computed through today (WIB)
+    longest_streak = 0
+    run = 0
+    for d in elapsed_dates:
+        if daily[d] > 0:
+            run += 1
+            if run > longest_streak:
+                longest_streak = run
+        else:
+            run = 0
+
+    current_streak = 0
+    if elapsed_dates:
+        idx = len(elapsed_dates) - 1
+        if daily[elapsed_dates[idx]] == 0 and idx > 0 and daily[elapsed_dates[idx - 1]] > 0:
+            idx -= 1
+        while idx >= 0 and daily[elapsed_dates[idx]] > 0:
+            current_streak += 1
+            idx -= 1
+
+    # Peak single day
+    peak_date_str = max(elapsed_dates, key=lambda d: daily[d]) if elapsed_dates else today_str
+    peak_dt = datetime.date.fromisoformat(peak_date_str)
+    peak_count = daily.get(peak_date_str, 0)
+
+    # Weekend vs weekday split
+    weekend_total = weekday_totals[5] + weekday_totals[6]
+    weekend_pct = round(weekend_total * 100 / total_contributions) if total_contributions else 0
+    active_pct = round(len(active_dates) * 100 / len(elapsed_dates), 1) if elapsed_dates else 0.0
+    avg_per_active = round(total_contributions / len(active_dates), 1) if active_dates else 0.0
+
+    # Stars & languages
+    total_stars = sum(r.get("stargazers_count", 0) for r in repos)
+    sorted_langs = sorted(lang_bytes.items(), key=lambda kv: kv[1], reverse=True)
+    total_bytes = sum(v for _, v in sorted_langs)
+    top_languages = [
+        {"name": k, "bytes": v, "pct": round(v * 100 / total_bytes, 1) if total_bytes else 0.0}
+        for k, v in sorted_langs
+    ]
+
+    # Featured repositories: 2 most recently pushed + 2 top starred (excluding profile repo & forks)
+    candidates = [
+        r for r in repos
+        if not r.get("fork") and r.get("name", "").lower() != username.lower()
+    ]
+    by_pushed = sorted(candidates, key=lambda r: r.get("pushed_at", ""), reverse=True)
+    by_stars = sorted(
+        candidates,
+        key=lambda r: (r.get("stargazers_count", 0), r.get("pushed_at", "")),
+        reverse=True,
+    )
+    picked = []
+    seen = set()
+    for group in (by_pushed[:2], by_stars[:4], by_pushed[2:]):
+        for r in group:
+            if r["name"] not in seen and len(picked) < 4:
+                picked.append(r)
+                seen.add(r["name"])
+    picked.sort(key=lambda r: r.get("pushed_at", ""), reverse=True)
+
+    featured_repos = []
+    for r in picked:
+        pushed_raw = r.get("pushed_at", "")
+        if pushed_raw:
+            p_dt = datetime.datetime.fromisoformat(pushed_raw.replace("Z", "+00:00")).astimezone(WIB)
+            pushed_fmt = f"{p_dt.day:02d} {MONTH_SHORT[p_dt.month - 1]} {p_dt.year}"
+        else:
+            pushed_fmt = "N/A"
+        size_kb = r.get("size", 0)
+        size_fmt = f"{size_kb / 1024:.1f} MB" if size_kb >= 1024 else f"{size_kb} KB"
+        featured_repos.append({
+            "name": r["name"],
+            "url": r["html_url"],
+            "description": (r.get("description") or "").strip(),
+            "language": r.get("language") or "Code",
+            "stars": r.get("stargazers_count", 0),
+            "forks": r.get("forks_count", 0),
+            "size_fmt": size_fmt,
+            "pushed_fmt": pushed_fmt,
+        })
+
+    return {
+        "username": username,
+        "year": year,
+        "updated_wib": f"{NOW_WIB.day:02d} {MONTH_UPPER[NOW_WIB.month - 1]} {NOW_WIB.year} {NOW_WIB.hour:02d}:{NOW_WIB.minute:02d} WIB",
+        "public_repos": user.get("public_repos", len(repos)),
+        "followers": user.get("followers", 0),
+        "following": user.get("following", 0),
+        "total_stars": total_stars,
+        "total_contributions": total_contributions,
+        "elapsed_days": len(elapsed_dates),
+        "active_days": len(active_dates),
+        "active_pct": active_pct,
+        "avg_per_active": avg_per_active,
+        "monthly": monthly,
+        "best_month": MONTH_SHORT[best_mo_idx],
+        "best_month_count": monthly[best_mo_idx],
+        "weekday_totals": weekday_totals,
+        "best_day": WEEKDAY_SHORT[best_wd_idx],
+        "best_day_plural": WEEKDAY_PLURAL[best_wd_idx],
+        "best_day_count": weekday_totals[best_wd_idx],
+        "weekend_total": weekend_total,
+        "weekend_pct": weekend_pct,
+        "peak_count": peak_count,
+        "peak_label": f"{MONTH_UPPER[peak_dt.month - 1]} {peak_dt.day:02d}, {peak_dt.year} \u00b7 {WEEKDAY_UPPER[peak_dt.weekday()]}",
+        "longest_streak": longest_streak,
+        "current_streak": current_streak,
+        "top_languages": top_languages,
+        "featured_repos": featured_repos,
+    }
+
+
+def story_bar(active_idx, is_dark, total=5, y=6, h=4, gap=10):
+    seg_w = (WIDTH - gap * (total - 1)) / total
+    active_col = "#FFFFFF" if is_dark else "#1F2328"
+    track_col = "#3D444D" if is_dark else "#D0D7DE"
+    rects = []
+    for i in range(total):
+        x = round(i * (seg_w + gap), 1)
+        col = active_col if i == active_idx else track_col
+        rects.append(
+            f'  <rect x="{x}" y="{y}" width="{round(seg_w, 1)}" height="{h}" rx="2" fill="{col}" />'
+        )
+    return "\n".join(rects)
+
+
+def sparkle_path(cx, cy, r_outer, r_inner):
+    return " ".join([
+        f"M {cx:.1f},{cy - r_outer:.1f}",
+        f"Q {cx + r_inner:.1f},{cy - r_inner:.1f} {cx + r_outer:.1f},{cy:.1f}",
+        f"Q {cx + r_inner:.1f},{cy + r_inner:.1f} {cx:.1f},{cy + r_outer:.1f}",
+        f"Q {cx - r_inner:.1f},{cy + r_inner:.1f} {cx - r_outer:.1f},{cy:.1f}",
+        f"Q {cx - r_inner:.1f},{cy - r_inner:.1f} {cx:.1f},{cy - r_outer:.1f}",
+        "Z",
+    ])
+
+
+def star_icon_path(cx, cy, r_out=6.5, r_in=2.7):
+    import math
+    pts = []
+    for i in range(10):
+        ang = -math.pi / 2 + i * math.pi / 5
+        r = r_out if i % 2 == 0 else r_in
+        pts.append(f"{cx + r * math.cos(ang):.1f},{cy + r * math.sin(ang):.1f}")
+    return "M " + " L ".join(pts) + " Z"
+
+
+def truncate(text, max_len):
+    if len(text) <= max_len:
+        return text
+    return text[: max_len - 3].rstrip() + "..."
+
+
+def build_hero(stats, font_css, is_dark):
+    height = 382
+    text_primary = "#FFFFFF" if is_dark else "#111827"
+    eyebrow_col = "#DCFF4E" if is_dark else "#4A6B00"
+    year_col = "#DDFF45" if is_dark else "#0C21F5"
+    tagline_col = "#E6EDF3" if is_dark else "#24292F"
+    lime, pink, cobalt = "#DDFB3F", "#FF68B6", "#0C21F5"
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}" role="img" aria-label="Iqbaal's {stats['year']} GitHub Wrapped">
+  <title>Iqbaal's {stats['year']} GitHub Wrapped</title>{font_css}
+  <defs>
+    <pattern id="hatchLime" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#0D0E0A" stroke-width="1.6" stroke-opacity="0.08" />
+    </pattern>
+    <clipPath id="heroClip">
+      <rect x="0" y="18" width="{WIDTH}" height="{height - 18}" />
+    </clipPath>
+  </defs>
+{story_bar(0, is_dark)}
+  <g clip-path="url(#heroClip)">
+    <path d="M 696,{height} A 178,178 0 0 1 874,{height - 178} L 874,{height} Z" fill="{pink}" />
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 -6;0 0" dur="6.4s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0;0.5;1" />
+      <circle cx="718" cy="142" r="114" fill="{lime}" />
+      <circle cx="718" cy="142" r="114" fill="url(#hatchLime)" />
+    </g>
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="-12 612 266;-8 612 266;-12 612 266" dur="7.6s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0;0.5;1" />
+      <rect x="554" y="208" width="116" height="116" rx="22" fill="{cobalt}" />
+    </g>
+    <g transform="translate(800 242)">
+      <path d="{sparkle_path(0, 0, 26, 5.5)}" fill="#FFFFFF">
+        <animateTransform attributeName="transform" type="scale" values="0.92;1.08;0.92" dur="4.2s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0;0.5;1" />
+      </path>
+    </g>
+    <text x="16" y="72" font-family="{MONO_FONT}" font-size="14" font-weight="400" letter-spacing="2.4" fill="{eyebrow_col}">GITHUB WRAPPED &#183; @{stats['username'].upper()}</text>
+    <text x="12" y="148" font-family="{DISPLAY_FONT}" font-size="82" font-weight="800" letter-spacing="-2.6" fill="{text_primary}">Iqbaal&#39;s</text>
+    <text x="12" y="226" font-family="{DISPLAY_FONT}" font-size="82" font-weight="800" letter-spacing="-2.6" fill="{year_col}">{stats['year']}</text>
+    <text x="12" y="304" font-family="{DISPLAY_FONT}" font-size="82" font-weight="800" letter-spacing="-2.6" fill="{text_primary}">Wrapped</text>
+    <text x="16" y="352" font-family="{DISPLAY_FONT}" font-size="18" font-weight="600" letter-spacing="-0.2" fill="{tagline_col}">Frontend &amp; Fullstack Next.js Developer. Subang, Indonesia.</text>
+  </g>
+</svg>
+"""
+
+
+def build_stats(stats, font_css, is_dark):
+    height = 460
+    lime, pink, lavender, orange, cobalt = "#DDFB3F", "#FF68B6", "#D0C2FF", "#FF6A2B", "#0C21F5"
+    ink = "#0D0E0A"
+
+    monthly = stats["monthly"]
+    max_m = max(monthly) if max(monthly) > 0 else 1
+    peak_idx = monthly.index(max_m)
+    month_letters = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"]
+
+    chart_x, chart_w, bar_w, base_y, max_bar_h = 34, 496, 27, 204, 148
+    slot = chart_w / 12
+    bars = []
+    for i, val in enumerate(monthly):
+        h = max(6, round(val / max_m * max_bar_h)) if val > 0 else 3
+        bx = round(chart_x + i * slot + (slot - bar_w) / 2, 1)
+        by = base_y - h
+        fill_attr = f'fill="{ink}"' if i == peak_idx else f'fill="{ink}" fill-opacity="0.28"'
+        delay = f"{i * 0.04:.2f}s"
+        bars.append(
+            f'    <rect x="{bx}" y="{by}" width="{bar_w}" height="{h}" rx="5" {fill_attr}>'
+            f'<animate attributeName="y" values="{base_y};{by}" dur="0.7s" begin="{delay}" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1" />'
+            f'<animate attributeName="height" values="0;{h}" dur="0.7s" begin="{delay}" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1" />'
+            f'</rect>'
+            f'<text x="{round(bx + bar_w / 2, 1)}" y="226" text-anchor="middle" font-family="{MONO_FONT}" font-size="11.5" fill="#1C2108">{month_letters[i]}</text>'
+        )
+
+    cur_streak = stats["current_streak"]
+    cur_label = "DAY" if cur_streak == 1 else "DAYS"
+    longest = stats["longest_streak"]
+    streak_word = "day in a row" if longest == 1 else "days in a row"
+    total_c = stats["total_contributions"]
+    # Adjust font size if total reaches 4+ digits so it never approaches the July/Aug bars
+    total_fs = 82 if total_c >= 1000 else 90
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}" role="img" aria-label="{stats['year']} GitHub stats: {total_c} contributions, {longest}-day streak, best month {stats['best_month']}, best day {stats['best_day']}, {stats['total_stars']} stars">
+  <title>{stats['year']} GitHub Wrapped Stats</title>{font_css}
+  <defs>
+    <pattern id="hatchCard" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#0D0E0A" stroke-width="1.5" stroke-opacity="0.06" />
+    </pattern>
+  </defs>
+{story_bar(1, is_dark)}
+
+  <rect x="0" y="28" width="564" height="220" rx="24" fill="{lime}" />
+  <rect x="0" y="28" width="564" height="220" rx="24" fill="url(#hatchCard)" />
+  <text x="32" y="64" font-family="{MONO_FONT}" font-size="13.5" letter-spacing="1.6" fill="#1C2108">CONTRIBUTIONS</text>
+  <text x="28" y="144" font-family="{DISPLAY_FONT}" font-size="{total_fs}" font-weight="800" letter-spacing="-3" fill="{ink}">{total_c}</text>
+{chr(10).join(bars)}
+
+  <rect x="582" y="28" width="298" height="220" rx="24" fill="{pink}" />
+  <text x="614" y="64" font-family="{MONO_FONT}" font-size="13.5" letter-spacing="1.6" fill="#2A121E">LONGEST STREAK</text>
+  <text x="610" y="144" font-family="{DISPLAY_FONT}" font-size="90" font-weight="800" letter-spacing="-3" fill="{ink}">{longest}</text>
+  <text x="614" y="182" font-family="{DISPLAY_FONT}" font-size="22" font-weight="600" letter-spacing="-0.3" fill="#1A0E14">{streak_word}</text>
+  <text x="614" y="224" font-family="{MONO_FONT}" font-size="12" letter-spacing="1.1" fill="#2A121E">CURRENT STREAK: {cur_streak} {cur_label}</text>
+
+  <rect x="0" y="266" width="281" height="190" rx="24" fill="{lavender}" />
+  <text x="30" y="302" font-family="{MONO_FONT}" font-size="13.5" letter-spacing="1.6" fill="#1E1833">BEST MONTH</text>
+  <text x="28" y="382" font-family="{DISPLAY_FONT}" font-size="68" font-weight="800" letter-spacing="-2.2" fill="{ink}">{stats['best_month']}</text>
+  <text x="30" y="428" font-family="{MONO_FONT}" font-size="12" letter-spacing="1.1" fill="#241D3C">{stats['best_month_count']} CONTRIBUTIONS</text>
+
+  <rect x="299.5" y="266" width="281" height="190" rx="24" fill="{orange}" />
+  <text x="329.5" y="302" font-family="{MONO_FONT}" font-size="13.5" letter-spacing="1.6" fill="#2B1206">BEST DAY</text>
+  <text x="327.5" y="382" font-family="{DISPLAY_FONT}" font-size="68" font-weight="800" letter-spacing="-2.2" fill="{ink}">{stats['best_day']}</text>
+  <text x="329.5" y="428" font-family="{MONO_FONT}" font-size="12" letter-spacing="1.1" fill="#2B1206">{stats['best_day_count']} ON {stats['best_day_plural']}</text>
+
+  <rect x="599" y="266" width="281" height="190" rx="24" fill="{cobalt}" />
+  <g transform="translate(832 316)">
+    <path d="{sparkle_path(0, 0, 22, 4.8)}" fill="#DDFF45">
+      <animateTransform attributeName="transform" type="scale" values="0.90;1.08;0.90" dur="3.8s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0;0.5;1" />
+    </path>
+  </g>
+  <text x="629" y="302" font-family="{MONO_FONT}" font-size="13.5" letter-spacing="1.6" fill="#D5DCFF">STARS</text>
+  <text x="627" y="384" font-family="{DISPLAY_FONT}" font-size="76" font-weight="800" letter-spacing="-2" fill="#FFFFFF">{stats['total_stars']}</text>
+  <text x="629" y="428" font-family="{MONO_FONT}" font-size="12" letter-spacing="1.1" fill="#D5DCFF">ACROSS {stats['public_repos']} PUBLIC REPOS</text>
+</svg>
+"""
+
+
+def build_languages(stats, font_css, is_dark):
+    height = 186
+    text_primary = "#FFFFFF" if is_dark else "#111827"
+    label_col = "#B5BDC6" if is_dark else "#57606A"
+    gap_col = "#0D1117" if is_dark else "#FFFFFF"
+
+    langs = stats["top_languages"]
+    top5 = langs[:5]
+    other_pct = round(max(0.0, 100.0 - sum(l["pct"] for l in top5)), 1)
+    items = [
+        {"name": l["name"], "pct": l["pct"], "color": FALLBACK_PALETTE[i]}
+        for i, l in enumerate(top5)
+    ]
+    if other_pct > 0:
+        items.append({"name": "Other", "pct": other_pct, "color": FALLBACK_PALETTE[5]})
+
+    total_pct = sum(it["pct"] for it in items) or 1.0
+    bar_x, bar_y, bar_w, bar_h = 0, 92, WIDTH, 28
+    segs = []
+    cur_x = bar_x
+    for i, it in enumerate(items):
+        seg_w = round(it["pct"] / total_pct * bar_w, 2)
+        if i == len(items) - 1:
+            seg_w = round(bar_x + bar_w - cur_x, 2)
+        draw_w = max(4, round(seg_w - (2.5 if i < len(items) - 1 else 0), 2))
+        segs.append(
+            f'      <rect x="{round(cur_x, 2)}" y="{bar_y}" width="{draw_w}" height="{bar_h}" fill="{it["color"]}" />'
+        )
+        cur_x += seg_w
+
+    legend = []
+    step_x = WIDTH / max(1, len(items))
+    for i, it in enumerate(items):
+        lx = round(i * step_x + 8, 1)
+        legend.append(
+            f'  <circle cx="{lx}" cy="150" r="5.5" fill="{it["color"]}" />'
+            f'<text x="{lx + 13}" y="155" font-family="{DISPLAY_FONT}" font-size="14" font-weight="600" fill="{text_primary}">{html.escape(it["name"])}</text>'
+            f'<text x="{lx + 13}" y="171" font-family="{MONO_FONT}" font-size="11" fill="{label_col}">{it["pct"]:.1f}%</text>'
+        )
+
+    top_name = html.escape(items[0]["name"]) if items else "Code"
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}" role="img" aria-label="Top languages: {', '.join(it['name'] + ' ' + str(it['pct']) + '%' for it in items)}">
+  <title>Top Languages {stats['year']}</title>{font_css}
+  <defs>
+    <clipPath id="langBarClip">
+      <rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="{bar_h}" rx="14" ry="14" />
+    </clipPath>
+    <clipPath id="langReveal">
+      <rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="{bar_h}">
+        <animate attributeName="width" values="0;{bar_w}" dur="0.9s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1" />
+      </rect>
+    </clipPath>
+  </defs>
+{story_bar(2, is_dark)}
+  <text x="2" y="68" font-family="{MONO_FONT}" font-size="14" letter-spacing="2" fill="{label_col}">TOP LANGUAGES</text>
+  <text x="{WIDTH - 2}" y="72" text-anchor="end" font-family="{DISPLAY_FONT}" font-size="42" font-weight="800" letter-spacing="-1.4" fill="{text_primary}">{top_name}</text>
+  <rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="{bar_h}" rx="14" fill="{gap_col}" opacity="0.25" />
+  <g clip-path="url(#langBarClip)">
+    <g clip-path="url(#langReveal)">
+{chr(10).join(segs)}
+    </g>
+  </g>
+{chr(10).join(legend)}
+</svg>
+"""
+
+
+def build_activity(stats, font_css, is_dark):
+    height = 460
+    mint, yellow, coral, lime = "#5EEAD4", "#FFE14D", "#FF8A7A", "#DDFB3F"
+    slate_bg = "#161B22" if is_dark else "#111827"
+    slate_border = "#30363D" if is_dark else "#1F2937"
+    ink = "#0D0E0A"
+
+    wt = stats["weekday_totals"]
+    max_w = max(wt) if max(wt) > 0 else 1
+    peak_w = wt.index(max_w)
+
+    # Weekly Rhythm bar chart inside Mint card (x=0..564, y=28..248)
+    cx, cw, bw, base_y, max_h = 34, 496, 46, 200, 108
+    slot = cw / 7
+    wbars = []
+    for i, val in enumerate(wt):
+        h = max(8, round(val / max_w * max_h)) if val > 0 else 4
+        bx = round(cx + i * slot + (slot - bw) / 2, 1)
+        by = base_y - h
+        fill_attr = f'fill="{ink}"' if i == peak_w else f'fill="{ink}" fill-opacity="0.28"'
+        val_weight = "font-weight=\"800\"" if i == peak_w else "font-weight=\"400\""
+        val_col = ink if i == peak_w else "#113832"
+        delay = f"{i * 0.06:.2f}s"
+        wbars.append(
+            f'    <rect x="{bx}" y="{by}" width="{bw}" height="{h}" rx="8" {fill_attr}>'
+            f'<animate attributeName="y" values="{base_y};{by}" dur="0.7s" begin="{delay}" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1" />'
+            f'<animate attributeName="height" values="0;{h}" dur="0.7s" begin="{delay}" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1" />'
+            f'</rect>'
+            f'<text x="{round(bx + bw / 2, 1)}" y="{by - 8}" text-anchor="middle" font-family="{MONO_FONT}" font-size="11.5" {val_weight} fill="{val_col}">{val}</text>'
+            f'<text x="{round(bx + bw / 2, 1)}" y="224" text-anchor="middle" font-family="{MONO_FONT}" font-size="11.5" fill="#0E302B">{WEEKDAY_UPPER[i]}</text>'
+        )
+
+    is_weekend = stats["weekend_pct"] >= 35
+    vibe_title = "Weekend" if is_weekend else "Weekday"
+    vibe_sub = (
+        f"{stats['weekend_pct']}% ON SAT-SUN ({stats['weekend_total']})"
+        if is_weekend
+        else f"{100 - stats['weekend_pct']}% ON MON-FRI ({stats['total_contributions'] - stats['weekend_total']})"
+    )
+    day_word = "contribution in a day" if stats["peak_count"] == 1 else "contributions in a day"
+    follower_word = "follower" if stats["followers"] == 1 else "followers"
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}" role="img" aria-label="Weekly rhythm, peak day {stats['peak_count']}, {stats['active_days']} active days, {vibe_title} coder vibe, {stats['followers']} followers">
+  <title>{stats['year']} Activity Rhythm</title>{font_css}
+  <defs>
+    <pattern id="hatchLime2" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#0D0E0A" stroke-width="1.5" stroke-opacity="0.06" />
+    </pattern>
+  </defs>
+{story_bar(3, is_dark)}
+
+  <!-- Row 1 Left: WEEKLY RHYTHM (Mint Teal) -->
+  <rect x="0" y="28" width="564" height="220" rx="24" fill="{mint}" />
+  <text x="32" y="64" font-family="{MONO_FONT}" font-size="13.5" letter-spacing="1.6" fill="#0E302B">WEEKLY RHYTHM &#183; {stats['year']}</text>
+{chr(10).join(wbars)}
+
+  <!-- Row 1 Right: PEAK DAY EVER (Electric Yellow) -->
+  <rect x="582" y="28" width="298" height="220" rx="24" fill="{yellow}" />
+  <text x="614" y="64" font-family="{MONO_FONT}" font-size="13.5" letter-spacing="1.6" fill="#2E2600">PEAK DAY</text>
+  <text x="610" y="144" font-family="{DISPLAY_FONT}" font-size="90" font-weight="800" letter-spacing="-3" fill="{ink}">{stats['peak_count']}</text>
+  <text x="614" y="182" font-family="{DISPLAY_FONT}" font-size="18.5" font-weight="600" letter-spacing="-0.2" fill="#211C00">{day_word}</text>
+  <text x="614" y="224" font-family="{MONO_FONT}" font-size="11.5" letter-spacing="0.9" fill="#2E2600">{stats['peak_label']}</text>
+
+  <!-- Row 2 Card 1: ACTIVE DAYS (Coral) -->
+  <rect x="0" y="266" width="281" height="190" rx="24" fill="{coral}" />
+  <text x="30" y="302" font-family="{MONO_FONT}" font-size="13.5" letter-spacing="1.6" fill="#2E120E">ACTIVE DAYS</text>
+  <text x="28" y="382" font-family="{DISPLAY_FONT}" font-size="72" font-weight="800" letter-spacing="-2.4" fill="{ink}">{stats['active_days']}</text>
+  <text x="30" y="428" font-family="{MONO_FONT}" font-size="11.2" letter-spacing="0.7" fill="#2E120E">{stats['active_pct']}% OF {stats['elapsed_days']}D &#183; AVG {stats['avg_per_active']}/D</text>
+
+  <!-- Row 2 Card 2: CODER VIBE (Acid Lime) -->
+  <rect x="299.5" y="266" width="281" height="190" rx="24" fill="{lime}" />
+  <rect x="299.5" y="266" width="281" height="190" rx="24" fill="url(#hatchLime2)" />
+  <text x="329.5" y="302" font-family="{MONO_FONT}" font-size="13.5" letter-spacing="1.6" fill="#1C2108">CODER VIBE</text>
+  <text x="327.5" y="380" font-family="{DISPLAY_FONT}" font-size="50" font-weight="800" letter-spacing="-1.6" fill="{ink}">{vibe_title}</text>
+  <text x="329.5" y="428" font-family="{MONO_FONT}" font-size="11.2" letter-spacing="0.7" fill="#1C2108">{vibe_sub}</text>
+
+  <!-- Row 2 Card 3: COMMUNITY (Dark Slate with live dot) -->
+  <rect x="599" y="266" width="281" height="190" rx="24" fill="{slate_bg}" stroke="{slate_border}" stroke-width="1.5" />
+  <circle cx="842" cy="297" r="5" fill="#00E664">
+    <animate attributeName="opacity" values="1;0.35;1" dur="2.2s" repeatCount="indefinite" />
+  </circle>
+  <text x="629" y="302" font-family="{MONO_FONT}" font-size="13.5" letter-spacing="1.6" fill="#8B949E">COMMUNITY</text>
+  <text x="627" y="380" font-family="{DISPLAY_FONT}" font-size="72" font-weight="800" letter-spacing="-2.4" fill="#FFFFFF">{stats['followers']}</text>
+  <text x="{627 + len(str(stats['followers'])) * 46 + 14}" y="380" font-family="{DISPLAY_FONT}" font-size="20" font-weight="600" fill="#8B949E">{follower_word}</text>
+  <text x="629" y="428" font-family="{MONO_FONT}" font-size="11.2" letter-spacing="0.7" fill="#5EEAD4">{stats['following']} FOLLOWING &#183; {stats['public_repos']} REPOS</text>
+</svg>
+"""
+
+
+def build_projects(stats, font_css, is_dark):
+    height = 338
+    text_primary = "#FFFFFF" if is_dark else "#111827"
+    label_col = "#B5BDC6" if is_dark else "#57606A"
+    card_bg = "#161B22" if is_dark else "#F6F8FA"
+    card_border = "#30363D" if is_dark else "#D0D7DE"
+    meta_col = "#9DA7B3" if is_dark else "#57606A"
+    accents = ["#DDFB3F", "#FF68B6", "#D0C2FF", "#FF6A2B"]
+
+    repos = stats["featured_repos"]
+    cards = []
+    positions = [(0, 90), (449, 90), (0, 210), (449, 210)]
+    cw, ch = 431, 102
+
+    for i, r in enumerate(repos[:4]):
+        px, py = positions[i]
+        acc = accents[i % len(accents)]
+        clip_id = f"repoClip{i}"
+        lang_col = LANG_COLORS.get(r["language"], "#5EEAD4")
+        display_name = truncate(r["name"], 26)
+        sub_text = truncate(r["description"], 44) if r["description"] else f"{r['language']} \u00b7 {r['size_fmt']}"
+        star_fill = "#FFE14D" if r["stars"] > 0 else meta_col
+
+        cards.append(
+            f'  <defs><clipPath id="{clip_id}"><rect x="{px}" y="{py}" width="{cw}" height="{ch}" rx="20" /></clipPath></defs>\n'
+            f'  <rect x="{px}" y="{py}" width="{cw}" height="{ch}" rx="20" fill="{card_bg}" stroke="{card_border}" stroke-width="1.2" />\n'
+            f'  <g clip-path="url(#{clip_id})"><rect x="{px}" y="{py}" width="9" height="{ch}" fill="{acc}" /></g>\n'
+            f'  <text x="{px + 28}" y="{py + 38}" font-family="{DISPLAY_FONT}" font-size="19" font-weight="800" letter-spacing="-0.4" fill="{text_primary}">{html.escape(display_name)}</text>\n'
+            f'  <text x="{px + 28}" y="{py + 60}" font-family="{DISPLAY_FONT}" font-size="13" font-weight="600" fill="{meta_col}">{html.escape(sub_text)}</text>\n'
+            f'  <circle cx="{px + 33}" cy="{py + 82}" r="4.5" fill="{lang_col}" />\n'
+            f'  <text x="{px + 44}" y="{py + 86}" font-family="{MONO_FONT}" font-size="11" fill="{meta_col}">{html.escape(r["language"])} &#183; {r["pushed_fmt"]}</text>\n'
+            f'  <path d="{star_icon_path(px + cw - 42, py + 81, 6.2, 2.7)}" fill="{star_fill}" />\n'
+            f'  <text x="{px + cw - 30}" y="{py + 86}" font-family="{MONO_FONT}" font-size="11.5" fill="{text_primary if r["stars"] > 0 else meta_col}">{r["stars"]}</text>'
+        )
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}" role="img" aria-label="Featured public repositories for {stats['username']}">
+  <title>Featured Repositories {stats['year']}</title>{font_css}
+{story_bar(4, is_dark)}
+  <text x="2" y="64" font-family="{MONO_FONT}" font-size="14" letter-spacing="2" fill="{label_col}">FEATURED REPOSITORIES</text>
+  <text x="{WIDTH - 2}" y="68" text-anchor="end" font-family="{DISPLAY_FONT}" font-size="36" font-weight="800" letter-spacing="-1.2" fill="{text_primary}">{stats['public_repos']} Public</text>
+{chr(10).join(cards)}
+  <circle cx="8" cy="328" r="4" fill="#00E664">
+    <animate attributeName="opacity" values="1;0.3;1" dur="2s" repeatCount="indefinite" />
+  </circle>
+  <text x="20" y="332" font-family="{MONO_FONT}" font-size="11" letter-spacing="0.9" fill="{meta_col}">LIVE SYNC &#183; UPDATED {stats['updated_wib']} &#183; AUTO-REFRESH EVERY 30M</text>
+  <text x="{WIDTH - 2}" y="332" text-anchor="end" font-family="{MONO_FONT}" font-size="11" letter-spacing="0.9" fill="{meta_col}">@{stats['username'].upper()}</text>
+</svg>
+"""
+
+
+def write_svg(out_dir, name, content):
+    p = os.path.join(out_dir, name)
+    with open(p, "w", encoding="utf-8", newline="\n") as f:
+        f.write(content)
+    print(f"Wrote {name}: {len(content.encode('utf-8'))} bytes")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--username", default="iqbalgsr46")
+    parser.add_argument("--out-dir", default=os.path.join(os.path.dirname(SCRIPT_DIR), "assets", "wrapped"))
+    args = parser.parse_args()
+
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    os.makedirs(args.out_dir, exist_ok=True)
+
+    stats = fetch_stats(args.username, token=token)
+    font_css = load_font_css()
+
+    print(
+        f"Stats for @{stats['username']} ({stats['year']}): "
+        f"contribs={stats['total_contributions']}, active={stats['active_days']}/{stats['elapsed_days']}, "
+        f"longest={stats['longest_streak']}, current={stats['current_streak']}, "
+        f"peak={stats['peak_count']} ({stats['peak_label']}), "
+        f"best_month={stats['best_month']}({stats['best_month_count']}), "
+        f"best_day={stats['best_day']}({stats['best_day_count']}), "
+        f"stars={stats['total_stars']}, repos={stats['public_repos']}, "
+        f"weekend_pct={stats['weekend_pct']}%, updated={stats['updated_wib']}"
+    )
+
+    with open(os.path.join(args.out_dir, "stats.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(stats, f, indent=2)
+
+    for dark in (True, False):
+        suffix = "dark" if dark else "light"
+        write_svg(args.out_dir, f"hero-{suffix}.svg", build_hero(stats, font_css, dark))
+        write_svg(args.out_dir, f"stats-{suffix}.svg", build_stats(stats, font_css, dark))
+        write_svg(args.out_dir, f"languages-{suffix}.svg", build_languages(stats, font_css, dark))
+        write_svg(args.out_dir, f"activity-{suffix}.svg", build_activity(stats, font_css, dark))
+        write_svg(args.out_dir, f"projects-{suffix}.svg", build_projects(stats, font_css, dark))
+
+
+if __name__ == "__main__":
+    main()
