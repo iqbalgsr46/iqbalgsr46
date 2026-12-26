@@ -73,7 +73,7 @@ def load_font_css():
 
 
 def http_get(url, token=None, accept=None, timeout=20):
-    headers = {"User-Agent": "iqbalgsr46-wrapped-generator/2.0"}
+    headers = {"User-Agent": "iqbalgsr46-wrapped-generator/2.1"}
     if token and "api.github.com" in url:
         headers["Authorization"] = f"Bearer {token}"
     if accept:
@@ -81,6 +81,141 @@ def http_get(url, token=None, accept=None, timeout=20):
     req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read().decode("utf-8")
+
+
+def graphql_post(query, variables, token, timeout=20):
+    payload = json.dumps({"query": query, "variables": variables}).encode("utf-8")
+    headers = {
+        "User-Agent": "iqbalgsr46-wrapped-generator/2.1",
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+    }
+    req = urllib.request.Request("https://api.github.com/graphql", data=payload, headers=headers, method="POST")
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    if data.get("errors"):
+        raise RuntimeError(f"GraphQL errors: {data['errors']}")
+    return data["data"]
+
+
+def level_from_count(cnt, max_cnt):
+    if cnt <= 0:
+        return 0
+    if max_cnt <= 4:
+        return min(4, cnt)
+    ratio = cnt / max_cnt
+    if ratio <= 0.12:
+        return 1
+    if ratio <= 0.32:
+        return 2
+    if ratio <= 0.60:
+        return 3
+    return 4
+
+
+def fetch_calendar_graphql(username, start_iso, end_iso, token):
+    query = """
+    query($login: String!, $from: DateTime!, $to: DateTime!) {
+      user(login: $login) {
+        contributionsCollection(from: $from, to: $to) {
+          restrictedContributionsCount
+          contributionCalendar {
+            totalContributions
+            weeks {
+              contributionDays {
+                date
+                contributionCount
+                weekday
+              }
+            }
+          }
+        }
+      }
+    }
+    """
+    data = graphql_post(
+        query,
+        {"login": username, "from": f"{start_iso}T00:00:00Z", "to": f"{end_iso}T23:59:59Z"},
+        token,
+    )
+    cc = data["user"]["contributionsCollection"]
+    cal = cc["contributionCalendar"]
+    daily = {}
+    raw_cells = []
+    max_cnt = 0
+    for col_idx, week in enumerate(cal["weeks"]):
+        for day in week["contributionDays"]:
+            cnt = day["contributionCount"]
+            if cnt > max_cnt:
+                max_cnt = cnt
+            daily[day["date"]] = cnt
+            raw_cells.append((day["date"], cnt, day["weekday"], col_idx))
+    cells = [
+        {"date": d, "count": cnt, "level": level_from_count(cnt, max_cnt), "row": row, "col": col}
+        for d, cnt, row, col in raw_cells
+    ]
+    return {
+        "total": cal["totalContributions"],
+        "restricted": cc.get("restrictedContributionsCount", 0),
+        "daily": daily,
+        "cells": cells,
+        "includes_private": cc.get("restrictedContributionsCount", 0) > 0,
+    }
+
+
+def fetch_calendar_html(username, start_date=None, end_date=None):
+    url = f"https://github.com/users/{username}/contributions"
+    if start_date and end_date:
+        url += f"?from={start_date}&to={end_date}"
+    contrib_html = http_get(url)
+    header_m = re.search(r"([\d,]+)\s+contributions?\s+in\s+(?:the\s+last\s+year|\d{4})", contrib_html)
+    header_total = int(header_m.group(1).replace(",", "")) if header_m else None
+
+    id_to_meta = {}
+    for m in re.finditer(r"<td\b[^>]*ContributionCalendar-day[^>]*>", contrib_html):
+        tag = m.group(0)
+        dm = re.search(r'data-date="(\d{4}-\d{2}-\d{2})"', tag)
+        im = re.search(r'id="(contribution-day-component-(\d+)-(\d+))"', tag)
+        lm = re.search(r'data-level="(\d)"', tag)
+        if dm and im:
+            id_to_meta[im.group(1)] = {
+                "date": dm.group(1),
+                "row": int(im.group(2)),
+                "col": int(im.group(3)),
+                "level": int(lm.group(1)) if lm else 0,
+            }
+
+    counts = {}
+    for m in re.finditer(r'for="(contribution-day-component-[^"]+)"[^>]*>([^<]+)</tool-tip>', contrib_html):
+        cid, text = m.group(1), m.group(2).strip()
+        if text.startswith("No "):
+            cnt = 0
+        else:
+            cm = re.match(r"(\d+)\s+contribution", text)
+            cnt = int(cm.group(1)) if cm else 0
+        counts[cid] = cnt
+
+    daily = {}
+    cells = []
+    for cid, meta in id_to_meta.items():
+        cnt = counts.get(cid, 0)
+        daily[meta["date"]] = cnt
+        cells.append({
+            "date": meta["date"],
+            "count": cnt,
+            "level": meta["level"],
+            "row": meta["row"],
+            "col": meta["col"],
+        })
+    cells.sort(key=lambda c: (c["col"], c["row"]))
+    total = header_total if header_total is not None else sum(daily.values())
+    return {
+        "total": total,
+        "restricted": 0,
+        "daily": daily,
+        "cells": cells,
+        "includes_private": False,
+    }
 
 
 def fetch_all_repos(username, token=None):
@@ -103,18 +238,20 @@ def fetch_all_repos(username, token=None):
     return repos
 
 
-def fetch_stats(username, token=None):
+def fetch_stats(username, token=None, private_token=None):
     year = NOW_WIB.year
-    today_str = NOW_WIB.date().isoformat()
+    today_date = NOW_WIB.date()
+    today_str = today_date.isoformat()
+    rolling_start_str = (today_date - datetime.timedelta(days=364)).isoformat()
 
     user = json.loads(
         http_get(
             f"https://api.github.com/users/{username}",
-            token=token,
+            token=token or private_token,
             accept="application/vnd.github+json",
         )
     )
-    repos = fetch_all_repos(username, token=token)
+    repos = fetch_all_repos(username, token=token or private_token)
 
     # Real language byte breakdown across non-fork owned repos
     lang_bytes = defaultdict(int)
@@ -123,39 +260,32 @@ def fetch_stats(username, token=None):
             continue
         try:
             langs = json.loads(
-                http_get(r["languages_url"], token=token, accept="application/vnd.github+json")
+                http_get(r["languages_url"], token=token or private_token, accept="application/vnd.github+json")
             )
             for k, v in langs.items():
                 lang_bytes[k] += v
         except Exception as exc:
             print(f"WARN: skipping languages for {r.get('name')}: {exc}")
 
-    # Real daily contributions calendar from GitHub
-    contrib_html = http_get(
-        f"https://github.com/users/{username}/contributions?from={year}-01-01&to={year}-12-31"
-    )
-    id_to_date = {}
-    for m in re.finditer(r'data-date="(\d{4}-\d{2}-\d{2})"[^>]*id="(contribution-day-component-[^"]+)"', contrib_html):
-        id_to_date[m.group(2)] = m.group(1)
-    if not id_to_date:
-        for m in re.finditer(r'id="(contribution-day-component-[^"]+)"[^>]*data-date="(\d{4}-\d{2}-\d{2})"', contrib_html):
-            id_to_date[m.group(1)] = m.group(2)
+    # Real calendar year + rolling last-year contributions
+    year_cal = None
+    rolling_cal = None
+    if private_token:
+        try:
+            year_cal = fetch_calendar_graphql(username, f"{year}-01-01", f"{year}-12-31", private_token)
+            rolling_cal = fetch_calendar_graphql(username, rolling_start_str, today_str, private_token)
+            print(f"Loaded GraphQL calendars (private restricted: year={year_cal['restricted']}, rolling={rolling_cal['restricted']})")
+        except Exception as exc:
+            print(f"WARN: GraphQL token failed, falling back to public HTML: {exc}")
 
-    daily = {}
-    for m in re.finditer(r'for="(contribution-day-component-[^"]+)"[^>]*>([^<]+)</tool-tip>', contrib_html):
-        cid, text = m.group(1), m.group(2).strip()
-        date_str = id_to_date.get(cid)
-        if not date_str:
-            continue
-        if text.startswith("No "):
-            cnt = 0
-        else:
-            cm = re.match(r"(\d+)\s+contribution", text)
-            cnt = int(cm.group(1)) if cm else 0
-        daily[date_str] = cnt
+    if year_cal is None:
+        year_cal = fetch_calendar_html(username, f"{year}-01-01", f"{year}-12-31")
+    if rolling_cal is None:
+        rolling_cal = fetch_calendar_html(username)
 
+    daily = year_cal["daily"]
     sorted_dates = sorted(d for d in daily if d.startswith(f"{year}-"))
-    total_contributions = sum(daily[d] for d in sorted_dates)
+    total_contributions = year_cal["total"]
     elapsed_dates = [d for d in sorted_dates if d <= today_str] or sorted_dates
     active_dates = [d for d in elapsed_dates if daily[d] > 0]
 
@@ -259,6 +389,9 @@ def fetch_stats(username, token=None):
         "following": user.get("following", 0),
         "total_stars": total_stars,
         "total_contributions": total_contributions,
+        "rolling_total": rolling_cal["total"],
+        "rolling_cells": rolling_cal["cells"],
+        "rolling_includes_private": rolling_cal["includes_private"],
         "elapsed_days": len(elapsed_dates),
         "active_days": len(active_dates),
         "active_pct": active_pct,
@@ -652,6 +785,108 @@ def build_projects(stats, font_css, is_dark):
 """
 
 
+def build_graph(stats, font_css, is_dark):
+    height = 252
+    card_bg = "#161B22" if is_dark else "#F6F8FA"
+    card_border = "#30363D" if is_dark else "#D0D7DE"
+    pill_bg = "#0D1117" if is_dark else "#FFFFFF"
+    text_primary = "#FFFFFF" if is_dark else "#111827"
+    label_col = "#9DA7B3" if is_dark else "#57606A"
+    sub_col = "#8B949E" if is_dark else "#57606A"
+
+    # Wrapped acid-lime & emerald heatmap ramp
+    ramp = (
+        ["#21262D", "#0E4429", "#007A33", "#39D353", "#DDFB3F"]
+        if is_dark
+        else ["#EBEDF0", "#C6F68D", "#65E86A", "#16A34A", "#0E4429"]
+    )
+
+    cells = stats["rolling_cells"]
+    max_col = max((c["col"] for c in cells), default=52)
+    num_cols = max_col + 1
+    grid_x = 62
+    grid_y = 122
+    cell_size = 11.5
+    cell_gap = 3.5
+    pitch = cell_size + cell_gap
+    # Center horizontally inside card (right edge ~853)
+    if num_cols > 0:
+        grid_w = num_cols * pitch - cell_gap
+        grid_x = round((WIDTH - 24 - 34 - grid_w) / 2 + 34, 1)
+
+    rects = []
+    month_labels = []
+    last_month = None
+    last_label_col = -99
+    for c in cells:
+        col, row, lvl = c["col"], c["row"], max(0, min(4, c["level"]))
+        x = round(grid_x + col * pitch, 1)
+        y = round(grid_y + row * pitch, 1)
+        rects.append(
+            f'    <rect x="{x}" y="{y}" width="{cell_size}" height="{cell_size}" rx="2.6" fill="{ramp[lvl]}" />'
+        )
+        if row == 0:
+            mo = int(c["date"].split("-")[1])
+            if mo != last_month and col - last_label_col >= 3:
+                month_labels.append(
+                    f'  <text x="{x}" y="{grid_y - 10}" font-family="{MONO_FONT}" font-size="10.5" fill="{sub_col}">{MONTH_SHORT[mo - 1]}</text>'
+                )
+                last_label_col = col
+            last_month = mo
+
+    # Weekday labels (Mon=1, Wed=3, Fri=5)
+    day_labels = []
+    for r_idx, d_name in ((1, "Mon"), (3, "Wed"), (5, "Fri")):
+        dy = round(grid_y + r_idx * pitch + cell_size - 1.5, 1)
+        day_labels.append(
+            f'  <text x="{grid_x - 8}" y="{dy}" text-anchor="end" font-family="{MONO_FONT}" font-size="10" fill="{sub_col}">{d_name}</text>'
+        )
+
+    # Legend LESS ■■■■■ MORE aligned with grid right edge
+    grid_right = round(grid_x + num_cols * pitch - cell_gap, 1)
+    leg_start_x = grid_right - 5 * 14 + 3 - 42
+    legend_parts = [
+        f'  <text x="{leg_start_x - 8}" y="90" text-anchor="end" font-family="{MONO_FONT}" font-size="10" letter-spacing="0.8" fill="{sub_col}">LESS</text>'
+    ]
+    for lvl in range(5):
+        lx = round(leg_start_x + lvl * 14, 1)
+        legend_parts.append(f'  <rect x="{lx}" y="80" width="11" height="11" rx="2.4" fill="{ramp[lvl]}" />')
+    legend_parts.append(
+        f'  <text x="{grid_right}" y="90" text-anchor="end" font-family="{MONO_FONT}" font-size="10" letter-spacing="0.8" fill="{sub_col}">MORE</text>'
+    )
+
+    total_fmt = f"{stats['rolling_total']:,}"
+    total_x = 28
+    label_offset_x = total_x + sum(14 if ch == "," else 30 for ch in total_fmt) + 14
+    pill_text = f"LIVE \u00b7 {stats['updated_wib']}"
+    pill_w = 248
+    pill_x = round(grid_right - pill_w, 1)
+    scope_label = "PUBLIC + PRIVATE" if stats["rolling_includes_private"] else "LAST 365 DAYS"
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}" role="img" aria-label="{total_fmt} contributions in the last year">
+  <title>{total_fmt} Contributions in the Last Year</title>{font_css}
+  <rect x="0.6" y="0.6" width="{WIDTH - 1.2}" height="{height - 1.2}" rx="24" fill="{card_bg}" stroke="{card_border}" stroke-width="1.2" />
+
+  <text x="28" y="34" font-family="{MONO_FONT}" font-size="11.5" letter-spacing="1.6" fill="{label_col}">CONTRIBUTION GRAPH &#183; {scope_label}</text>
+  <text x="{total_x}" y="82" font-family="{DISPLAY_FONT}" font-size="48" font-weight="800" letter-spacing="-1.6" fill="{text_primary}">{total_fmt}</text>
+  <text x="{label_offset_x}" y="79" font-family="{DISPLAY_FONT}" font-size="16.5" font-weight="600" fill="{label_col}">contributions in the last year</text>
+
+  <rect x="{pill_x}" y="22" width="{pill_w}" height="28" rx="14" fill="{pill_bg}" stroke="{card_border}" stroke-width="1" />
+  <circle cx="{pill_x + 16}" cy="36" r="4" fill="#00E664">
+    <animate attributeName="opacity" values="1;0.3;1" dur="2s" repeatCount="indefinite" />
+  </circle>
+  <text x="{pill_x + 28}" y="40" font-family="{MONO_FONT}" font-size="10.2" letter-spacing="0.6" fill="{label_col}">{pill_text}</text>
+
+{chr(10).join(legend_parts)}
+{chr(10).join(month_labels)}
+{chr(10).join(day_labels)}
+  <g>
+{chr(10).join(rects)}
+  </g>
+</svg>
+"""
+
+
 def write_svg(out_dir, name, content):
     p = os.path.join(out_dir, name)
     with open(p, "w", encoding="utf-8", newline="\n") as f:
@@ -666,14 +901,16 @@ def main():
     args = parser.parse_args()
 
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    private_token = os.environ.get("WRAPPED_GH_TOKEN") or None
     os.makedirs(args.out_dir, exist_ok=True)
 
-    stats = fetch_stats(args.username, token=token)
+    stats = fetch_stats(args.username, token=token, private_token=private_token)
     font_css = load_font_css()
 
     print(
         f"Stats for @{stats['username']} ({stats['year']}): "
-        f"contribs={stats['total_contributions']}, active={stats['active_days']}/{stats['elapsed_days']}, "
+        f"contribs={stats['total_contributions']}, rolling={stats['rolling_total']}, "
+        f"private={stats['rolling_includes_private']}, active={stats['active_days']}/{stats['elapsed_days']}, "
         f"longest={stats['longest_streak']}, current={stats['current_streak']}, "
         f"peak={stats['peak_count']} ({stats['peak_label']}), "
         f"best_month={stats['best_month']}({stats['best_month_count']}), "
@@ -692,6 +929,7 @@ def main():
         write_svg(args.out_dir, f"languages-{suffix}.svg", build_languages(stats, font_css, dark))
         write_svg(args.out_dir, f"activity-{suffix}.svg", build_activity(stats, font_css, dark))
         write_svg(args.out_dir, f"projects-{suffix}.svg", build_projects(stats, font_css, dark))
+        write_svg(args.out_dir, f"graph-{suffix}.svg", build_graph(stats, font_css, dark))
 
 
 if __name__ == "__main__":

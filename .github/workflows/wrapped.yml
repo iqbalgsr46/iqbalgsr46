@@ -32,6 +32,7 @@ jobs:
       - name: Generate realtime Wrapped SVGs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WRAPPED_GH_TOKEN: ${{ secrets.WRAPPED_GH_TOKEN }}
         run: python scripts/generate_wrapped.py --username "${{ github.repository_owner }}" --out-dir dist/wrapped
 
       - name: Deploy SVGs to wrapped branch

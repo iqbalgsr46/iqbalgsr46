@@ -57,6 +57,14 @@
   <img src="https://komarev.com/ghpvc/?username=iqbalgsr46&label=Profile%20views&color=0C21F5&style=flat-square" alt="iqbalgsr46 profile views" />
 </p>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/iqbalgsr46/iqbalgsr46/wrapped/graph-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/iqbalgsr46/iqbalgsr46/wrapped/graph-light.svg" />
+    <img alt="Contributions in the last year — Auto-updated every 30 minutes" src="https://raw.githubusercontent.com/iqbalgsr46/iqbalgsr46/wrapped/graph-dark.svg" width="880" />
+  </picture>
+</p>
+
 <div align="center">
   <img src="https://github.com/iqbalgsr46/iqbalgsr46/blob/output/github-snake-dark.svg" alt="snake gif" />
 </div>
