@@ -622,7 +622,7 @@ def build_projects(stats, font_css, is_dark):
         clip_id = f"repoClip{i}"
         lang_col = LANG_COLORS.get(r["language"], "#5EEAD4")
         display_name = truncate(r["name"], 26)
-        sub_text = truncate(r["description"], 44) if r["description"] else f"{r['language']} \u00b7 {r['size_fmt']}"
+        sub_text = truncate(r["description"], 44) if r["description"] else f"Public repository \u00b7 {r['size_fmt']}"
         star_fill = "#FFE14D" if r["stars"] > 0 else meta_col
 
         cards.append(
@@ -641,7 +641,7 @@ def build_projects(stats, font_css, is_dark):
   <title>Featured Repositories {stats['year']}</title>{font_css}
 {story_bar(4, is_dark)}
   <text x="2" y="64" font-family="{MONO_FONT}" font-size="14" letter-spacing="2" fill="{label_col}">FEATURED REPOSITORIES</text>
-  <text x="{WIDTH - 2}" y="68" text-anchor="end" font-family="{DISPLAY_FONT}" font-size="36" font-weight="800" letter-spacing="-1.2" fill="{text_primary}">{stats['public_repos']} Public</text>
+  <text x="{WIDTH - 2}" y="68" text-anchor="end" font-family="{DISPLAY_FONT}" font-size="36" font-weight="800" letter-spacing="-0.8" fill="{text_primary}">{stats['public_repos']}<tspan dx="6" fill="{label_col}" font-weight="600" font-size="24">Public</tspan></text>
 {chr(10).join(cards)}
   <circle cx="8" cy="328" r="4" fill="#00E664">
     <animate attributeName="opacity" values="1;0.3;1" dur="2s" repeatCount="indefinite" />
