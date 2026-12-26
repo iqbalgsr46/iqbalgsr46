@@ -29,12 +29,12 @@
   <rect x="534.0" y="6" width="168.0" height="4" rx="2" fill="#D0D7DE" />
   <rect x="712.0" y="6" width="168.0" height="4" rx="2" fill="#1F2328" />
   <text x="2" y="64" font-family="'Space Mono', 'JetBrains Mono', Consolas, monospace" font-size="14" letter-spacing="2" fill="#57606A">FEATURED REPOSITORIES</text>
-  <text x="878" y="68" text-anchor="end" font-family="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="36" font-weight="800" letter-spacing="-1.2" fill="#111827">25 Public</text>
+  <text x="878" y="68" text-anchor="end" font-family="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="36" font-weight="800" letter-spacing="-0.8" fill="#111827">25<tspan dx="6" fill="#57606A" font-weight="600" font-size="24">Public</tspan></text>
   <defs><clipPath id="repoClip0"><rect x="0" y="90" width="431" height="102" rx="20" /></clipPath></defs>
   <rect x="0" y="90" width="431" height="102" rx="20" fill="#F6F8FA" stroke="#D0D7DE" stroke-width="1.2" />
   <g clip-path="url(#repoClip0)"><rect x="0" y="90" width="9" height="102" fill="#DDFB3F" /></g>
   <text x="28" y="128" font-family="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="19" font-weight="800" letter-spacing="-0.4" fill="#111827">SISTEM_POS_WEB_RESTORAN</text>
-  <text x="28" y="150" font-family="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="600" fill="#57606A">JavaScript · 66.0 MB</text>
+  <text x="28" y="150" font-family="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="600" fill="#57606A">Public repository · 66.0 MB</text>
   <circle cx="33" cy="172" r="4.5" fill="#DDFB3F" />
   <text x="44" y="176" font-family="'Space Mono', 'JetBrains Mono', Consolas, monospace" font-size="11" fill="#57606A">JavaScript &#183; 22 Dec 2026</text>
   <path d="M 389.0,164.8 L 390.6,168.8 L 394.9,169.1 L 391.6,171.8 L 392.6,176.0 L 389.0,173.7 L 385.4,176.0 L 386.4,171.8 L 383.1,169.1 L 387.4,168.8 Z" fill="#57606A" />
@@ -43,7 +43,7 @@
   <rect x="449" y="90" width="431" height="102" rx="20" fill="#F6F8FA" stroke="#D0D7DE" stroke-width="1.2" />
   <g clip-path="url(#repoClip1)"><rect x="449" y="90" width="9" height="102" fill="#FF68B6" /></g>
   <text x="477" y="128" font-family="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="19" font-weight="800" letter-spacing="-0.4" fill="#111827">DevTech_Store</text>
-  <text x="477" y="150" font-family="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="600" fill="#57606A">TypeScript · 5.5 MB</text>
+  <text x="477" y="150" font-family="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="600" fill="#57606A">Public repository · 5.5 MB</text>
   <circle cx="482" cy="172" r="4.5" fill="#FF68B6" />
   <text x="493" y="176" font-family="'Space Mono', 'JetBrains Mono', Consolas, monospace" font-size="11" fill="#57606A">TypeScript &#183; 31 Oct 2026</text>
   <path d="M 838.0,164.8 L 839.6,168.8 L 843.9,169.1 L 840.6,171.8 L 841.6,176.0 L 838.0,173.7 L 834.4,176.0 L 835.4,171.8 L 832.1,169.1 L 836.4,168.8 Z" fill="#57606A" />
@@ -52,7 +52,7 @@
   <rect x="0" y="210" width="431" height="102" rx="20" fill="#F6F8FA" stroke="#D0D7DE" stroke-width="1.2" />
   <g clip-path="url(#repoClip2)"><rect x="0" y="210" width="9" height="102" fill="#D0C2FF" /></g>
   <text x="28" y="248" font-family="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="19" font-weight="800" letter-spacing="-0.4" fill="#111827">Game-Aksi-Pilah-Sampah</text>
-  <text x="28" y="270" font-family="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="600" fill="#57606A">JavaScript · 47.0 MB</text>
+  <text x="28" y="270" font-family="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="600" fill="#57606A">Public repository · 47.0 MB</text>
   <circle cx="33" cy="292" r="4.5" fill="#DDFB3F" />
   <text x="44" y="296" font-family="'Space Mono', 'JetBrains Mono', Consolas, monospace" font-size="11" fill="#57606A">JavaScript &#183; 20 Jul 2026</text>
   <path d="M 389.0,284.8 L 390.6,288.8 L 394.9,289.1 L 391.6,291.8 L 392.6,296.0 L 389.0,293.7 L 385.4,296.0 L 386.4,291.8 L 383.1,289.1 L 387.4,288.8 Z" fill="#FFE14D" />
@@ -61,7 +61,7 @@
   <rect x="449" y="210" width="431" height="102" rx="20" fill="#F6F8FA" stroke="#D0D7DE" stroke-width="1.2" />
   <g clip-path="url(#repoClip3)"><rect x="449" y="210" width="9" height="102" fill="#FF6A2B" /></g>
   <text x="477" y="248" font-family="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="19" font-weight="800" letter-spacing="-0.4" fill="#111827">sipas</text>
-  <text x="477" y="270" font-family="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="600" fill="#57606A">TypeScript · 454 KB</text>
+  <text x="477" y="270" font-family="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="600" fill="#57606A">Public repository · 454 KB</text>
   <circle cx="482" cy="292" r="4.5" fill="#FF68B6" />
   <text x="493" y="296" font-family="'Space Mono', 'JetBrains Mono', Consolas, monospace" font-size="11" fill="#57606A">TypeScript &#183; 17 Jun 2026</text>
   <path d="M 838.0,284.8 L 839.6,288.8 L 843.9,289.1 L 840.6,291.8 L 841.6,296.0 L 838.0,293.7 L 834.4,296.0 L 835.4,291.8 L 832.1,289.1 L 836.4,288.8 Z" fill="#FFE14D" />
@@ -69,6 +69,6 @@
   <circle cx="8" cy="328" r="4" fill="#00E664">
     <animate attributeName="opacity" values="1;0.3;1" dur="2s" repeatCount="indefinite" />
   </circle>
-  <text x="20" y="332" font-family="'Space Mono', 'JetBrains Mono', Consolas, monospace" font-size="11" letter-spacing="0.9" fill="#57606A">LIVE SYNC &#183; UPDATED 26 DEC 2026 22:57 WIB &#183; AUTO-REFRESH EVERY 30M</text>
+  <text x="20" y="332" font-family="'Space Mono', 'JetBrains Mono', Consolas, monospace" font-size="11" letter-spacing="0.9" fill="#57606A">LIVE SYNC &#183; UPDATED 26 DEC 2026 22:59 WIB &#183; AUTO-REFRESH EVERY 30M</text>
   <text x="878" y="332" text-anchor="end" font-family="'Space Mono', 'JetBrains Mono', Consolas, monospace" font-size="11" letter-spacing="0.9" fill="#57606A">@IQBALGSR46</text>
 </svg>
