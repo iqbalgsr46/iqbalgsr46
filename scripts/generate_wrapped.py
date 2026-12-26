@@ -283,6 +283,28 @@ def fetch_stats(username, token=None, private_token=None):
     if rolling_cal is None:
         rolling_cal = fetch_calendar_html(username)
 
+    # All-time contributions from account creation year through current year
+    created_year = int((user.get("created_at") or f"{year}-01-01")[:4])
+    created_year = min(created_year, year)
+    yearly_totals = {}
+    all_time_private = 0
+    for yr in range(created_year, year + 1):
+        if yr == year:
+            yearly_totals[str(yr)] = year_cal["total"]
+            all_time_private += year_cal.get("restricted", 0)
+            continue
+        yr_cal = None
+        if private_token:
+            try:
+                yr_cal = fetch_calendar_graphql(username, f"{yr}-01-01", f"{yr}-12-31", private_token)
+            except Exception as exc:
+                print(f"WARN: GraphQL {yr} failed: {exc}")
+        if yr_cal is None:
+            yr_cal = fetch_calendar_html(username, f"{yr}-01-01", f"{yr}-12-31")
+        yearly_totals[str(yr)] = yr_cal["total"]
+        all_time_private += yr_cal.get("restricted", 0)
+    all_time_total = sum(yearly_totals.values())
+
     daily = year_cal["daily"]
     sorted_dates = sorted(d for d in daily if d.startswith(f"{year}-"))
     total_contributions = year_cal["total"]
@@ -392,6 +414,10 @@ def fetch_stats(username, token=None, private_token=None):
         "rolling_total": rolling_cal["total"],
         "rolling_cells": rolling_cal["cells"],
         "rolling_includes_private": rolling_cal["includes_private"],
+        "rolling_private": rolling_cal.get("restricted", 0),
+        "all_time_total": all_time_total,
+        "all_time_private": all_time_private,
+        "yearly_totals": yearly_totals,
         "elapsed_days": len(elapsed_dates),
         "active_days": len(active_dates),
         "active_pct": active_pct,
@@ -786,13 +812,15 @@ def build_projects(stats, font_css, is_dark):
 
 
 def build_graph(stats, font_css, is_dark):
-    height = 252
+    height = 300
     card_bg = "#161B22" if is_dark else "#F6F8FA"
     card_border = "#30363D" if is_dark else "#D0D7DE"
     pill_bg = "#0D1117" if is_dark else "#FFFFFF"
     text_primary = "#FFFFFF" if is_dark else "#111827"
     label_col = "#9DA7B3" if is_dark else "#57606A"
     sub_col = "#8B949E" if is_dark else "#57606A"
+    lime = "#DDFB3F"
+    ink = "#0D0E0A"
 
     # Wrapped acid-lime & emerald heatmap ramp
     ramp = (
@@ -863,8 +891,28 @@ def build_graph(stats, font_css, is_dark):
     pill_x = round(grid_right - pill_w, 1)
     scope_label = "PUBLIC + PRIVATE" if stats["rolling_includes_private"] else "LAST 365 DAYS"
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}" role="img" aria-label="{total_fmt} contributions in the last year">
-  <title>{total_fmt} Contributions in the Last Year</title>{font_css}
+    # Bottom All-Time Total & per-year breakdown strip
+    all_time_fmt = f"{stats['all_time_total']:,}"
+    badge_w = max(76, len(all_time_fmt) * 11 + 30)
+    priv_note = ""
+    if stats.get("all_time_private", 0) > 0:
+        priv_x = 166 + badge_w
+        priv_note = f'  <text x="{priv_x}" y="274" font-family="{MONO_FONT}" font-size="10.5" letter-spacing="0.6" fill="#5EEAD4">INCL. {stats["all_time_private"]:,} PRIVATE</text>'
+
+    yearly_items = sorted(stats["yearly_totals"].items())
+    # Show up to last 6 years so the row stays crisp and uncrowded
+    yearly_items = yearly_items[-6:]
+    year_spans = []
+    for idx, (yr, cnt) in enumerate(yearly_items):
+        sep = "  \u00b7  " if idx > 0 else ""
+        is_cur = (int(yr) == stats["year"])
+        col = lime if (is_cur and is_dark) else (text_primary if is_cur else sub_col)
+        weight = "700" if is_cur else "400"
+        year_spans.append(f'{sep}<tspan fill="{col}" font-weight="{weight}">{yr}: {cnt:,}</tspan>')
+    yearly_line = "".join(year_spans)
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}" role="img" aria-label="{total_fmt} contributions in the last year, {all_time_fmt} all-time total">
+  <title>{total_fmt} Contributions in the Last Year ({all_time_fmt} All-Time)</title>{font_css}
   <rect x="0.6" y="0.6" width="{WIDTH - 1.2}" height="{height - 1.2}" rx="24" fill="{card_bg}" stroke="{card_border}" stroke-width="1.2" />
 
   <text x="28" y="34" font-family="{MONO_FONT}" font-size="11.5" letter-spacing="1.6" fill="{label_col}">CONTRIBUTION GRAPH &#183; {scope_label}</text>
@@ -883,6 +931,13 @@ def build_graph(stats, font_css, is_dark):
   <g>
 {chr(10).join(rects)}
   </g>
+
+  <line x1="28" y1="240" x2="{WIDTH - 28}" y2="240" stroke="{card_border}" stroke-width="1" />
+  <text x="28" y="274" font-family="{MONO_FONT}" font-size="11" letter-spacing="1.2" fill="{label_col}">ALL-TIME TOTAL</text>
+  <rect x="150" y="256" width="{badge_w}" height="26" rx="13" fill="{lime}" />
+  <text x="{150 + badge_w / 2:.1f}" y="274" text-anchor="middle" font-family="{DISPLAY_FONT}" font-size="15" font-weight="800" fill="{ink}">{all_time_fmt}</text>
+{priv_note}
+  <text x="{WIDTH - 28}" y="274" text-anchor="end" font-family="{MONO_FONT}" font-size="11.2" fill="{sub_col}">{yearly_line}</text>
 </svg>
 """
 
@@ -910,6 +965,7 @@ def main():
     print(
         f"Stats for @{stats['username']} ({stats['year']}): "
         f"contribs={stats['total_contributions']}, rolling={stats['rolling_total']}, "
+        f"all_time={stats['all_time_total']} ({stats['yearly_totals']}), "
         f"private={stats['rolling_includes_private']}, active={stats['active_days']}/{stats['elapsed_days']}, "
         f"longest={stats['longest_streak']}, current={stats['current_streak']}, "
         f"peak={stats['peak_count']} ({stats['peak_label']}), "
