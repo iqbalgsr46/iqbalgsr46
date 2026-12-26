@@ -1,7 +1,7 @@
 {
   "username": "iqbalgsr46",
   "year": 2026,
-  "updated_wib": "26 DEC 2026 23:12 WIB",
+  "updated_wib": "27 DEC 2026 02:56 WIB",
   "public_repos": 25,
   "followers": 3,
   "following": 2,
@@ -2617,9 +2617,9 @@
     "2025": 3,
     "2026": 857
   },
-  "elapsed_days": 360,
+  "elapsed_days": 361,
   "active_days": 78,
-  "active_pct": 21.7,
+  "active_pct": 21.6,
   "avg_per_active": 11.0,
   "monthly": [
     42,
@@ -2659,12 +2659,12 @@
     {
       "name": "JavaScript",
       "bytes": 2591139,
-      "pct": 42.2
+      "pct": 42.1
     },
     {
       "name": "TypeScript",
       "bytes": 2491786,
-      "pct": 40.6
+      "pct": 40.5
     },
     {
       "name": "PHP",
@@ -2678,8 +2678,8 @@
     },
     {
       "name": "Python",
-      "bytes": 127337,
-      "pct": 2.1
+      "bytes": 139927,
+      "pct": 2.3
     },
     {
       "name": "Java",

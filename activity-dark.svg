@@ -56,7 +56,7 @@
   <rect x="0" y="266" width="281" height="190" rx="24" fill="#FF8A7A" />
   <text x="30" y="302" font-family="'Space Mono', 'JetBrains Mono', Consolas, monospace" font-size="13.5" letter-spacing="1.6" fill="#2E120E">ACTIVE DAYS</text>
   <text x="28" y="382" font-family="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="72" font-weight="800" letter-spacing="-2.4" fill="#0D0E0A">78</text>
-  <text x="30" y="428" font-family="'Space Mono', 'JetBrains Mono', Consolas, monospace" font-size="11.2" letter-spacing="0.7" fill="#2E120E">21.7% OF 360D &#183; AVG 11.0/D</text>
+  <text x="30" y="428" font-family="'Space Mono', 'JetBrains Mono', Consolas, monospace" font-size="11.2" letter-spacing="0.7" fill="#2E120E">21.6% OF 361D &#183; AVG 11.0/D</text>
 
   <!-- Row 2 Card 2: CODER VIBE (Acid Lime) -->
   <rect x="299.5" y="266" width="281" height="190" rx="24" fill="#DDFB3F" />

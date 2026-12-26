@@ -33,7 +33,7 @@
   <circle cx="608.7" cy="36" r="4" fill="#00E664">
     <animate attributeName="opacity" values="1;0.3;1" dur="2s" repeatCount="indefinite" />
   </circle>
-  <text x="620.7" y="40" font-family="'Space Mono', 'JetBrains Mono', Consolas, monospace" font-size="10.2" letter-spacing="0.6" fill="#57606A">LIVE · 26 DEC 2026 23:12 WIB</text>
+  <text x="620.7" y="40" font-family="'Space Mono', 'JetBrains Mono', Consolas, monospace" font-size="10.2" letter-spacing="0.6" fill="#57606A">LIVE · 27 DEC 2026 02:56 WIB</text>
 
   <text x="723.7" y="90" text-anchor="end" font-family="'Space Mono', 'JetBrains Mono', Consolas, monospace" font-size="10" letter-spacing="0.8" fill="#57606A">LESS</text>
   <rect x="731.7" y="80" width="11" height="11" rx="2.4" fill="#EBEDF0" />
