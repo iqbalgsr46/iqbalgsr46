@@ -1,0 +1,147 @@
+{
+  "username": "iqbalgsr46",
+  "year": 2026,
+  "updated_wib": "26 DEC 2026 22:57 WIB",
+  "public_repos": 25,
+  "followers": 3,
+  "following": 2,
+  "total_stars": 3,
+  "total_contributions": 854,
+  "elapsed_days": 360,
+  "active_days": 78,
+  "active_pct": 21.7,
+  "avg_per_active": 10.9,
+  "monthly": [
+    42,
+    7,
+    20,
+    45,
+    14,
+    26,
+    281,
+    333,
+    18,
+    22,
+    25,
+    21
+  ],
+  "best_month": "Aug",
+  "best_month_count": 333,
+  "weekday_totals": [
+    162,
+    40,
+    42,
+    25,
+    87,
+    205,
+    293
+  ],
+  "best_day": "Sun",
+  "best_day_plural": "SUNDAYS",
+  "best_day_count": 293,
+  "weekend_total": 498,
+  "weekend_pct": 58,
+  "peak_count": 121,
+  "peak_label": "AUG 01, 2026 \u00b7 SAT",
+  "longest_streak": 10,
+  "current_streak": 1,
+  "top_languages": [
+    {
+      "name": "JavaScript",
+      "bytes": 2591139,
+      "pct": 42.2
+    },
+    {
+      "name": "TypeScript",
+      "bytes": 2491786,
+      "pct": 40.6
+    },
+    {
+      "name": "PHP",
+      "bytes": 480707,
+      "pct": 7.8
+    },
+    {
+      "name": "CSS",
+      "bytes": 206844,
+      "pct": 3.4
+    },
+    {
+      "name": "Python",
+      "bytes": 127337,
+      "pct": 2.1
+    },
+    {
+      "name": "Java",
+      "bytes": 109891,
+      "pct": 1.8
+    },
+    {
+      "name": "HTML",
+      "bytes": 91995,
+      "pct": 1.5
+    },
+    {
+      "name": "PLpgSQL",
+      "bytes": 41307,
+      "pct": 0.7
+    },
+    {
+      "name": "PowerShell",
+      "bytes": 1366,
+      "pct": 0.0
+    },
+    {
+      "name": "Dockerfile",
+      "bytes": 867,
+      "pct": 0.0
+    },
+    {
+      "name": "Shell",
+      "bytes": 734,
+      "pct": 0.0
+    }
+  ],
+  "featured_repos": [
+    {
+      "name": "SISTEM_POS_WEB_RESTORAN",
+      "url": "https://github.com/iqbalgsr46/SISTEM_POS_WEB_RESTORAN",
+      "description": "",
+      "language": "JavaScript",
+      "stars": 0,
+      "forks": 0,
+      "size_fmt": "66.0 MB",
+      "pushed_fmt": "22 Dec 2026"
+    },
+    {
+      "name": "DevTech_Store",
+      "url": "https://github.com/iqbalgsr46/DevTech_Store",
+      "description": "",
+      "language": "TypeScript",
+      "stars": 0,
+      "forks": 0,
+      "size_fmt": "5.5 MB",
+      "pushed_fmt": "31 Oct 2026"
+    },
+    {
+      "name": "Game-Aksi-Pilah-Sampah",
+      "url": "https://github.com/iqbalgsr46/Game-Aksi-Pilah-Sampah",
+      "description": "",
+      "language": "JavaScript",
+      "stars": 1,
+      "forks": 0,
+      "size_fmt": "47.0 MB",
+      "pushed_fmt": "20 Jul 2026"
+    },
+    {
+      "name": "sipas",
+      "url": "https://github.com/iqbalgsr46/sipas",
+      "description": "",
+      "language": "TypeScript",
+      "stars": 1,
+      "forks": 0,
+      "size_fmt": "454 KB",
+      "pushed_fmt": "17 Jun 2026"
+    }
+  ]
+}
