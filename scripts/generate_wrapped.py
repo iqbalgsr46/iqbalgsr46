@@ -17,8 +17,8 @@ WIB = datetime.timezone(datetime.timedelta(hours=7))
 NOW_WIB = datetime.datetime.now(WIB)
 
 WIDTH = 880
-DISPLAY_FONT = "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
-MONO_FONT = "'Space Mono', 'JetBrains Mono', Consolas, monospace"
+DISPLAY_FONT = "'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+MONO_FONT = "'JetBrains Mono', Consolas, monospace"
 
 MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 MONTH_UPPER = [m.upper() for m in MONTH_SHORT]
@@ -49,25 +49,25 @@ def load_font_css():
     return f"""
   <style>
     @font-face {{
-      font-family: 'Plus Jakarta Sans';
+      font-family: 'Bricolage Grotesque';
       font-style: normal;
       font-weight: 800;
-      font-display: fallback;
-      src: url(data:font/truetype;base64,{b64("jakarta800.ttf")}) format("truetype");
+      font-display: block;
+      src: url(data:font/woff2;base64,{b64("bricolage800.woff2")}) format("woff2");
     }}
     @font-face {{
-      font-family: 'Plus Jakarta Sans';
+      font-family: 'Bricolage Grotesque';
       font-style: normal;
       font-weight: 600;
-      font-display: fallback;
-      src: url(data:font/truetype;base64,{b64("jakarta600.ttf")}) format("truetype");
+      font-display: block;
+      src: url(data:font/woff2;base64,{b64("bricolage600.woff2")}) format("woff2");
     }}
     @font-face {{
-      font-family: 'Space Mono';
+      font-family: 'JetBrains Mono';
       font-style: normal;
-      font-weight: 400;
-      font-display: fallback;
-      src: url(data:font/truetype;base64,{b64("spacemono400.ttf")}) format("truetype");
+      font-weight: 500;
+      font-display: block;
+      src: url(data:font/woff2;base64,{b64("jetbrainsmono500.woff2")}) format("woff2");
     }}
   </style>"""
 
@@ -516,11 +516,11 @@ def build_hero(stats, font_css, is_dark):
         <animateTransform attributeName="transform" type="scale" values="0.92;1.08;0.92" dur="4.2s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0;0.5;1" />
       </path>
     </g>
-    <text x="16" y="72" font-family="{MONO_FONT}" font-size="14" font-weight="400" letter-spacing="2.4" fill="{eyebrow_col}">GITHUB WRAPPED &#183; @{stats['username'].upper()}</text>
-    <text x="12" y="148" font-family="{DISPLAY_FONT}" font-size="82" font-weight="800" letter-spacing="-2.6" fill="{text_primary}">Iqbaal&#39;s</text>
-    <text x="12" y="226" font-family="{DISPLAY_FONT}" font-size="82" font-weight="800" letter-spacing="-2.6" fill="{year_col}">{stats['year']}</text>
-    <text x="12" y="304" font-family="{DISPLAY_FONT}" font-size="82" font-weight="800" letter-spacing="-2.6" fill="{text_primary}">Wrapped</text>
-    <text x="16" y="352" font-family="{DISPLAY_FONT}" font-size="18" font-weight="600" letter-spacing="-0.2" fill="{tagline_col}">Frontend &amp; Fullstack Next.js Developer. Subang, Indonesia.</text>
+    <text x="16" y="72" font-family="{MONO_FONT}" font-size="13.5" font-weight="500" letter-spacing="2.2" fill="{eyebrow_col}">GITHUB WRAPPED &#183; @{stats['username'].upper()}</text>
+    <text x="12" y="148" font-family="{DISPLAY_FONT}" font-size="84" font-weight="800" letter-spacing="-2.2" fill="{text_primary}">Iqbaal&#8217;s</text>
+    <text x="12" y="226" font-family="{DISPLAY_FONT}" font-size="84" font-weight="800" letter-spacing="-2.2" fill="{year_col}">{stats['year']}</text>
+    <text x="12" y="304" font-family="{DISPLAY_FONT}" font-size="84" font-weight="800" letter-spacing="-2.2" fill="{text_primary}">Wrapped</text>
+    <text x="16" y="352" font-family="{DISPLAY_FONT}" font-size="18.5" font-weight="600" letter-spacing="-0.2" fill="{tagline_col}">Frontend &amp; Fullstack Next.js Developer. Subang, Indonesia.</text>
   </g>
 </svg>
 """
@@ -573,25 +573,25 @@ def build_stats(stats, font_css, is_dark):
 
   <rect x="0" y="28" width="564" height="220" rx="24" fill="{lime}" />
   <rect x="0" y="28" width="564" height="220" rx="24" fill="url(#hatchCard)" />
-  <text x="32" y="64" font-family="{MONO_FONT}" font-size="13.5" letter-spacing="1.6" fill="#1C2108">CONTRIBUTIONS</text>
-  <text x="28" y="144" font-family="{DISPLAY_FONT}" font-size="{total_fs}" font-weight="800" letter-spacing="-3" fill="{ink}">{total_c_fmt}</text>
+  <text x="32" y="64" font-family="{MONO_FONT}" font-size="13" font-weight="500" letter-spacing="1.6" fill="#1C2108">CONTRIBUTIONS</text>
+  <text x="28" y="144" font-family="{DISPLAY_FONT}" font-size="{total_fs}" font-weight="800" letter-spacing="-2.4" fill="{ink}">{total_c_fmt}</text>
 {chr(10).join(bars)}
 
   <rect x="582" y="28" width="298" height="220" rx="24" fill="{pink}" />
-  <text x="614" y="64" font-family="{MONO_FONT}" font-size="13.5" letter-spacing="1.6" fill="#2A121E">LONGEST STREAK</text>
-  <text x="610" y="144" font-family="{DISPLAY_FONT}" font-size="90" font-weight="800" letter-spacing="-3" fill="{ink}">{longest}</text>
-  <text x="614" y="182" font-family="{DISPLAY_FONT}" font-size="22" font-weight="600" letter-spacing="-0.3" fill="#1A0E14">{streak_word}</text>
-  <text x="614" y="224" font-family="{MONO_FONT}" font-size="12" letter-spacing="1.1" fill="#2A121E">CURRENT STREAK: {cur_streak} {cur_label}</text>
+  <text x="614" y="64" font-family="{MONO_FONT}" font-size="13" font-weight="500" letter-spacing="1.6" fill="#2A121E">LONGEST STREAK</text>
+  <text x="610" y="144" font-family="{DISPLAY_FONT}" font-size="90" font-weight="800" letter-spacing="-2.4" fill="{ink}">{longest}</text>
+  <text x="614" y="182" font-family="{DISPLAY_FONT}" font-size="22" font-weight="600" letter-spacing="-0.2" fill="#1A0E14">{streak_word}</text>
+  <text x="614" y="224" font-family="{MONO_FONT}" font-size="11.5" font-weight="500" letter-spacing="1.0" fill="#2A121E">CURRENT STREAK: {cur_streak} {cur_label}</text>
 
   <rect x="0" y="266" width="281" height="190" rx="24" fill="{lavender}" />
-  <text x="30" y="302" font-family="{MONO_FONT}" font-size="13.5" letter-spacing="1.6" fill="#1E1833">BEST MONTH</text>
-  <text x="28" y="382" font-family="{DISPLAY_FONT}" font-size="68" font-weight="800" letter-spacing="-2.2" fill="{ink}">{stats['best_month']}</text>
-  <text x="30" y="428" font-family="{MONO_FONT}" font-size="12" letter-spacing="1.1" fill="#241D3C">{stats['best_month_count']} CONTRIBUTIONS</text>
+  <text x="30" y="302" font-family="{MONO_FONT}" font-size="13" font-weight="500" letter-spacing="1.6" fill="#1E1833">BEST MONTH</text>
+  <text x="28" y="382" font-family="{DISPLAY_FONT}" font-size="70" font-weight="800" letter-spacing="-1.6" fill="{ink}">{stats['best_month']}</text>
+  <text x="30" y="428" font-family="{MONO_FONT}" font-size="11.5" font-weight="500" letter-spacing="1.0" fill="#241D3C">{stats['best_month_count']} CONTRIBUTIONS</text>
 
   <rect x="299.5" y="266" width="281" height="190" rx="24" fill="{orange}" />
-  <text x="329.5" y="302" font-family="{MONO_FONT}" font-size="13.5" letter-spacing="1.6" fill="#2B1206">BEST DAY</text>
-  <text x="327.5" y="382" font-family="{DISPLAY_FONT}" font-size="68" font-weight="800" letter-spacing="-2.2" fill="{ink}">{stats['best_day']}</text>
-  <text x="329.5" y="428" font-family="{MONO_FONT}" font-size="12" letter-spacing="1.1" fill="#2B1206">{stats['best_day_count']} ON {stats['best_day_plural']}</text>
+  <text x="329.5" y="302" font-family="{MONO_FONT}" font-size="13" font-weight="500" letter-spacing="1.6" fill="#2B1206">BEST DAY</text>
+  <text x="327.5" y="382" font-family="{DISPLAY_FONT}" font-size="70" font-weight="800" letter-spacing="-1.6" fill="{ink}">{stats['best_day']}</text>
+  <text x="329.5" y="428" font-family="{MONO_FONT}" font-size="11.5" font-weight="500" letter-spacing="1.0" fill="#2B1206">{stats['best_day_count']} ON {stats['best_day_plural']}</text>
 
   <rect x="599" y="266" width="281" height="190" rx="24" fill="{cobalt}" />
   <g transform="translate(832 316)">
@@ -599,9 +599,9 @@ def build_stats(stats, font_css, is_dark):
       <animateTransform attributeName="transform" type="scale" values="0.90;1.08;0.90" dur="3.8s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0;0.5;1" />
     </path>
   </g>
-  <text x="629" y="302" font-family="{MONO_FONT}" font-size="13.5" letter-spacing="1.6" fill="#D5DCFF">STARS</text>
-  <text x="627" y="384" font-family="{DISPLAY_FONT}" font-size="76" font-weight="800" letter-spacing="-2" fill="#FFFFFF">{stats['total_stars']}</text>
-  <text x="629" y="428" font-family="{MONO_FONT}" font-size="12" letter-spacing="1.1" fill="#D5DCFF">ACROSS {stats['public_repos']} PUBLIC REPOS</text>
+  <text x="629" y="302" font-family="{MONO_FONT}" font-size="13" font-weight="500" letter-spacing="1.6" fill="#D5DCFF">STARS</text>
+  <text x="627" y="384" font-family="{DISPLAY_FONT}" font-size="76" font-weight="800" letter-spacing="-1.6" fill="#FFFFFF">{stats['total_stars']}</text>
+  <text x="629" y="428" font-family="{MONO_FONT}" font-size="11.5" font-weight="500" letter-spacing="1.0" fill="#D5DCFF">ACROSS {stats['public_repos']} PUBLIC REPOS</text>
 </svg>
 """
 
@@ -660,8 +660,8 @@ def build_languages(stats, font_css, is_dark):
     </clipPath>
   </defs>
 {story_bar(2, is_dark)}
-  <text x="2" y="68" font-family="{MONO_FONT}" font-size="14" letter-spacing="2" fill="{label_col}">TOP LANGUAGES</text>
-  <text x="{WIDTH - 2}" y="72" text-anchor="end" font-family="{DISPLAY_FONT}" font-size="42" font-weight="800" letter-spacing="-1.4" fill="{text_primary}">{top_name}</text>
+  <text x="2" y="68" font-family="{MONO_FONT}" font-size="13.5" font-weight="500" letter-spacing="2" fill="{label_col}">TOP LANGUAGES</text>
+  <text x="{WIDTH - 2}" y="72" text-anchor="end" font-family="{DISPLAY_FONT}" font-size="44" font-weight="800" letter-spacing="-1.0" fill="{text_primary}">{top_name}</text>
   <rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="{bar_h}" rx="14" fill="{gap_col}" opacity="0.25" />
   <g clip-path="url(#langBarClip)">
     <g clip-path="url(#langReveal)">
