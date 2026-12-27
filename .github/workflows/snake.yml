@@ -78,6 +78,14 @@ jobs:
 
 
 
+      # Step 2b: Replace snake head with custom circular mini image
+
+      - name: Patch Snake Head with Custom Image
+
+        run: python3 scripts/patch_snake_head.py dist/github-snake-dark.svg dist/github-snake.svg
+
+
+
       # Step 3: Deploy the generated files to the 'output' branch
 
       - name: Deploy to Output Branch
