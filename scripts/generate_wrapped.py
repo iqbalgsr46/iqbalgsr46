@@ -444,14 +444,60 @@ def story_bar(active_idx, is_dark, total=5, y=6, h=4, gap=10):
     seg_w = (WIDTH - gap * (total - 1)) / total
     active_col = "#FFFFFF" if is_dark else "#1F2328"
     track_col = "#3D444D" if is_dark else "#D0D7DE"
-    rects = []
+    glint_col = "#DDFB3F" if is_dark else "#0C21F5"
+    parts = []
     for i in range(total):
         x = round(i * (seg_w + gap), 1)
-        col = active_col if i == active_idx else track_col
-        rects.append(
-            f'  <rect x="{x}" y="{y}" width="{round(seg_w, 1)}" height="{h}" rx="2" fill="{col}" />'
-        )
-    return "\n".join(rects)
+        if i == active_idx:
+            cid = f"storyActClip{active_idx}"
+            parts.append(f'  <defs><clipPath id="{cid}"><rect x="{x}" y="{y}" width="{round(seg_w, 1)}" height="{h}" rx="2" /></clipPath></defs>')
+            parts.append(f'  <rect x="{x}" y="{y}" width="{round(seg_w, 1)}" height="{h}" rx="2" fill="{active_col}" />')
+            parts.append(
+                f'  <g clip-path="url(#{cid})">'
+                f'<rect x="{x - 52:.1f}" y="{y}" width="52" height="{h}" fill="{glint_col}" fill-opacity="0.85">'
+                f'<animate attributeName="x" values="{x - 52:.1f};{x + seg_w + 8:.1f}" dur="3.6s" repeatCount="indefinite" calcMode="spline" keySplines="0.4 0 0.6 1" keyTimes="0;1" />'
+                f'</rect></g>'
+            )
+        else:
+            parts.append(f'  <rect x="{x}" y="{y}" width="{round(seg_w, 1)}" height="{h}" rx="2" fill="{track_col}" />')
+    return "\n".join(parts)
+
+
+def sheen_defs(grad_id, peak_opacity=0.26, color="#FFFFFF"):
+    return (
+        f'    <linearGradient id="{grad_id}" x1="0%" y1="0%" x2="100%" y2="0%">'
+        f'<stop offset="0%" stop-color="{color}" stop-opacity="0" />'
+        f'<stop offset="45%" stop-color="{color}" stop-opacity="{peak_opacity}" />'
+        f'<stop offset="55%" stop-color="{color}" stop-opacity="{peak_opacity}" />'
+        f'<stop offset="100%" stop-color="{color}" stop-opacity="0" />'
+        f'</linearGradient>'
+    )
+
+
+def sheen_sweep(clip_id, grad_id, x, y, w, h, dur="6.8s", begin="0s", beam_w=110):
+    skew_pad = int(h * 0.36) + 40
+    start_x = -beam_w - 40
+    end_x = w + skew_pad
+    return (
+        f'  <g clip-path="url(#{clip_id})" pointer-events="none">'
+        f'<g transform="translate({x} {y})">'
+        f'<rect x="{start_x}" y="-10" width="{beam_w}" height="{h + 20}" '
+        f'fill="url(#{grad_id})" transform="skewX(-18)">'
+        f'<animate attributeName="x" values="{start_x};{end_x};{end_x}" keyTimes="0;0.34;1" dur="{dur}" begin="{begin}" repeatCount="indefinite" calcMode="spline" keySplines="0.33 0 0.2 1;0 0 1 1" />'
+        f'</rect></g></g>'
+    )
+
+
+def radar_dot(cx, cy, r=4, color="#00E664", dur="2.2s"):
+    return (
+        f'  <circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{color}" stroke-width="1.5" opacity="0.8">'
+        f'<animate attributeName="r" values="{r};{r + 8}" dur="{dur}" repeatCount="indefinite" />'
+        f'<animate attributeName="opacity" values="0.75;0" dur="{dur}" repeatCount="indefinite" />'
+        f'</circle>\n'
+        f'  <circle cx="{cx}" cy="{cy}" r="{r}" fill="{color}">'
+        f'<animate attributeName="opacity" values="1;0.45;1" dur="{dur}" repeatCount="indefinite" />'
+        f'</circle>'
+    )
 
 
 def sparkle_path(cx, cy, r_outer, r_inner):
@@ -501,20 +547,23 @@ def build_hero(stats, font_css, is_dark):
   </defs>
 {story_bar(0, is_dark)}
   <g clip-path="url(#heroClip)">
-    <path d="M 696,{height} A 178,178 0 0 1 874,{height - 178} L 874,{height} Z" fill="{pink}" />
+    <path d="M 696,{height} A 178,178 0 0 1 874,{height - 178} L 874,{height} Z" fill="{pink}">
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 5;0 0" dur="7.2s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0;0.5;1" />
+    </path>
     <g>
-      <animateTransform attributeName="transform" type="translate" values="0 0;0 -6;0 0" dur="6.4s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0;0.5;1" />
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 -8;0 0" dur="5.8s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0;0.5;1" />
       <circle cx="718" cy="142" r="114" fill="{lime}" />
       <circle cx="718" cy="142" r="114" fill="url(#hatchLime)" />
     </g>
     <g>
-      <animateTransform attributeName="transform" type="rotate" values="-12 612 266;-8 612 266;-12 612 266" dur="7.6s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0;0.5;1" />
+      <animateTransform attributeName="transform" type="rotate" values="-14 612 266;-6 612 266;-14 612 266" dur="6.8s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0;0.5;1" />
       <rect x="554" y="208" width="116" height="116" rx="22" fill="{cobalt}" />
     </g>
     <g transform="translate(800 242)">
       <path d="{sparkle_path(0, 0, 26, 5.5)}" fill="#FFFFFF">
-        <animateTransform attributeName="transform" type="scale" values="0.92;1.08;0.92" dur="4.2s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0;0.5;1" />
+        <animateTransform attributeName="transform" type="scale" values="0.86;1.14;0.86" dur="3.6s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0;0.5;1" />
       </path>
+      <animateTransform attributeName="transform" type="rotate" values="-10;10;-10" additive="sum" dur="5.2s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0;0.5;1" />
     </g>
     <text x="16" y="72" font-family="{MONO_FONT}" font-size="13.5" font-weight="500" letter-spacing="2.2" fill="{eyebrow_col}">GITHUB WRAPPED &#183; @{stats['username'].upper()}</text>
     <text x="12" y="148" font-family="{DISPLAY_FONT}" font-size="84" font-weight="800" letter-spacing="-2.2" fill="{text_primary}">Iqbaal&#8217;s</text>
@@ -549,7 +598,8 @@ def build_stats(stats, font_css, is_dark):
             f'    <rect x="{bx}" y="{by}" width="{bar_w}" height="{h}" rx="5" {fill_attr}>'
             f'<animate attributeName="y" values="{base_y};{by}" dur="0.7s" begin="{delay}" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1" />'
             f'<animate attributeName="height" values="0;{h}" dur="0.7s" begin="{delay}" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1" />'
-            f'</rect>'
+            + (f'<animate attributeName="opacity" values="1;0.82;1" dur="2.6s" begin="1.2s" repeatCount="indefinite" />' if i == peak_idx else '')
+            + f'</rect>'
             f'<text x="{round(bx + bar_w / 2, 1)}" y="226" text-anchor="middle" font-family="{MONO_FONT}" font-size="11.5" fill="#1C2108">{month_letters[i]}</text>'
         )
 
@@ -568,6 +618,13 @@ def build_stats(stats, font_css, is_dark):
     <pattern id="hatchCard" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
       <line x1="0" y1="0" x2="0" y2="6" stroke="#0D0E0A" stroke-width="1.5" stroke-opacity="0.06" />
     </pattern>
+    <clipPath id="stClip0"><rect x="0" y="28" width="564" height="220" rx="24" /></clipPath>
+    <clipPath id="stClip1"><rect x="582" y="28" width="298" height="220" rx="24" /></clipPath>
+    <clipPath id="stClip2"><rect x="0" y="266" width="281" height="190" rx="24" /></clipPath>
+    <clipPath id="stClip3"><rect x="299.5" y="266" width="281" height="190" rx="24" /></clipPath>
+    <clipPath id="stClip4"><rect x="599" y="266" width="281" height="190" rx="24" /></clipPath>
+{sheen_defs("stSheenW", 0.28)}
+{sheen_defs("stSheenD", 0.14)}
   </defs>
 {story_bar(1, is_dark)}
 
@@ -576,32 +633,41 @@ def build_stats(stats, font_css, is_dark):
   <text x="32" y="64" font-family="{MONO_FONT}" font-size="13" font-weight="500" letter-spacing="1.6" fill="#1C2108">CONTRIBUTIONS</text>
   <text x="28" y="144" font-family="{DISPLAY_FONT}" font-size="{total_fs}" font-weight="800" letter-spacing="-2.4" fill="{ink}">{total_c_fmt}</text>
 {chr(10).join(bars)}
+{sheen_sweep("stClip0", "stSheenW", 0, 28, 564, 220, "6.4s", "0.4s", 140)}
 
   <rect x="582" y="28" width="298" height="220" rx="24" fill="{pink}" />
+  <g clip-path="url(#stClip1)"><circle cx="868" cy="236" r="64" fill="#FF9AD0" fill-opacity="0.45"><animate attributeName="r" values="58;68;58" dur="5.2s" repeatCount="indefinite" /></circle></g>
   <text x="614" y="64" font-family="{MONO_FONT}" font-size="13" font-weight="500" letter-spacing="1.6" fill="#2A121E">LONGEST STREAK</text>
   <text x="610" y="144" font-family="{DISPLAY_FONT}" font-size="90" font-weight="800" letter-spacing="-2.4" fill="{ink}">{longest}</text>
   <text x="614" y="182" font-family="{DISPLAY_FONT}" font-size="22" font-weight="600" letter-spacing="-0.2" fill="#1A0E14">{streak_word}</text>
   <text x="614" y="224" font-family="{MONO_FONT}" font-size="11.5" font-weight="500" letter-spacing="1.0" fill="#2A121E">CURRENT STREAK: {cur_streak} {cur_label}</text>
+{sheen_sweep("stClip1", "stSheenW", 582, 28, 298, 220, "7.6s", "1.6s", 100)}
 
   <rect x="0" y="266" width="281" height="190" rx="24" fill="{lavender}" />
   <text x="30" y="302" font-family="{MONO_FONT}" font-size="13" font-weight="500" letter-spacing="1.6" fill="#1E1833">BEST MONTH</text>
   <text x="28" y="382" font-family="{DISPLAY_FONT}" font-size="70" font-weight="800" letter-spacing="-1.6" fill="{ink}">{stats['best_month']}</text>
   <text x="30" y="428" font-family="{MONO_FONT}" font-size="11.5" font-weight="500" letter-spacing="1.0" fill="#241D3C">{stats['best_month_count']} CONTRIBUTIONS</text>
+{sheen_sweep("stClip2", "stSheenW", 0, 266, 281, 190, "8.2s", "2.6s", 96)}
 
   <rect x="299.5" y="266" width="281" height="190" rx="24" fill="{orange}" />
   <text x="329.5" y="302" font-family="{MONO_FONT}" font-size="13" font-weight="500" letter-spacing="1.6" fill="#2B1206">BEST DAY</text>
   <text x="327.5" y="382" font-family="{DISPLAY_FONT}" font-size="70" font-weight="800" letter-spacing="-1.6" fill="{ink}">{stats['best_day']}</text>
   <text x="329.5" y="428" font-family="{MONO_FONT}" font-size="11.5" font-weight="500" letter-spacing="1.0" fill="#2B1206">{stats['best_day_count']} ON {stats['best_day_plural']}</text>
+{sheen_sweep("stClip3", "stSheenW", 299.5, 266, 281, 190, "8.8s", "3.4s", 96)}
 
   <rect x="599" y="266" width="281" height="190" rx="24" fill="{cobalt}" />
   <g transform="translate(832 316)">
     <path d="{sparkle_path(0, 0, 22, 4.8)}" fill="#DDFF45">
-      <animateTransform attributeName="transform" type="scale" values="0.90;1.08;0.90" dur="3.8s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0;0.5;1" />
+      <animateTransform attributeName="transform" type="scale" values="0.86;1.12;0.86" dur="3.4s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0;0.5;1" />
     </path>
+    <animateTransform attributeName="transform" type="rotate" values="0;90;0" additive="sum" dur="7.2s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0;0.5;1" />
   </g>
+  <circle cx="804" cy="396" r="2.8" fill="#DDFF45" opacity="0.2"><animate attributeName="opacity" values="0.15;0.9;0.15" dur="2.9s" begin="0.5s" repeatCount="indefinite" /></circle>
+  <circle cx="848" cy="370" r="2.0" fill="#FFFFFF" opacity="0.2"><animate attributeName="opacity" values="0.1;0.85;0.1" dur="3.5s" begin="1.4s" repeatCount="indefinite" /></circle>
   <text x="629" y="302" font-family="{MONO_FONT}" font-size="13" font-weight="500" letter-spacing="1.6" fill="#D5DCFF">STARS</text>
   <text x="627" y="384" font-family="{DISPLAY_FONT}" font-size="76" font-weight="800" letter-spacing="-1.6" fill="#FFFFFF">{stats['total_stars']}</text>
   <text x="629" y="428" font-family="{MONO_FONT}" font-size="11.5" font-weight="500" letter-spacing="1.0" fill="#D5DCFF">ACROSS {stats['public_repos']} PUBLIC REPOS</text>
+{sheen_sweep("stClip4", "stSheenD", 599, 266, 281, 190, "7.0s", "1.1s", 96)}
 </svg>
 """
 
@@ -641,7 +707,9 @@ def build_languages(stats, font_css, is_dark):
     for i, it in enumerate(items):
         lx = round(i * step_x + 8, 1)
         legend.append(
-            f'  <circle cx="{lx}" cy="150" r="5.5" fill="{it["color"]}" />'
+            f'  <circle cx="{lx}" cy="150" r="5.5" fill="{it["color"]}">'
+            f'<animate attributeName="r" values="5.0;6.8;5.0" dur="3.0s" begin="{i * 0.32:.2f}s" repeatCount="indefinite" />'
+            f'</circle>'
             f'<text x="{lx + 13}" y="155" font-family="{DISPLAY_FONT}" font-size="14" font-weight="600" fill="{text_primary}">{html.escape(it["name"])}</text>'
             f'<text x="{lx + 13}" y="171" font-family="{MONO_FONT}" font-size="11" fill="{label_col}">{it["pct"]:.1f}%</text>'
         )
@@ -658,6 +726,7 @@ def build_languages(stats, font_css, is_dark):
         <animate attributeName="width" values="0;{bar_w}" dur="0.9s" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1" />
       </rect>
     </clipPath>
+{sheen_defs("langSheen", 0.38)}
   </defs>
 {story_bar(2, is_dark)}
   <text x="2" y="68" font-family="{MONO_FONT}" font-size="13.5" font-weight="500" letter-spacing="2" fill="{label_col}">TOP LANGUAGES</text>
@@ -667,6 +736,9 @@ def build_languages(stats, font_css, is_dark):
     <g clip-path="url(#langReveal)">
 {chr(10).join(segs)}
     </g>
+    <rect x="-120" y="{bar_y}" width="110" height="{bar_h}" fill="url(#langSheen)">
+      <animate attributeName="x" values="-120;{WIDTH + 40};{WIDTH + 40}" keyTimes="0;0.42;1" dur="4.6s" begin="1.0s" repeatCount="indefinite" calcMode="spline" keySplines="0.33 0 0.2 1;0 0 1 1" />
+    </rect>
   </g>
 {chr(10).join(legend)}
 </svg>
@@ -700,7 +772,8 @@ def build_activity(stats, font_css, is_dark):
             f'    <rect x="{bx}" y="{by}" width="{bw}" height="{h}" rx="8" {fill_attr}>'
             f'<animate attributeName="y" values="{base_y};{by}" dur="0.7s" begin="{delay}" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1" />'
             f'<animate attributeName="height" values="0;{h}" dur="0.7s" begin="{delay}" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1" />'
-            f'</rect>'
+            + (f'<animate attributeName="opacity" values="1;0.82;1" dur="2.6s" begin="1.2s" repeatCount="indefinite" />' if i == peak_w else '')
+            + f'</rect>'
             f'<text x="{round(bx + bw / 2, 1)}" y="{by - 8}" text-anchor="middle" font-family="{MONO_FONT}" font-size="11.5" {val_weight} fill="{val_col}">{val}</text>'
             f'<text x="{round(bx + bw / 2, 1)}" y="224" text-anchor="middle" font-family="{MONO_FONT}" font-size="11.5" fill="#0E302B">{WEEKDAY_UPPER[i]}</text>'
         )
@@ -721,6 +794,11 @@ def build_activity(stats, font_css, is_dark):
     <pattern id="hatchLime2" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
       <line x1="0" y1="0" x2="0" y2="6" stroke="#0D0E0A" stroke-width="1.5" stroke-opacity="0.06" />
     </pattern>
+    <clipPath id="acClip0"><rect x="0" y="28" width="564" height="220" rx="24" /></clipPath>
+    <clipPath id="acClip1"><rect x="582" y="28" width="298" height="220" rx="24" /></clipPath>
+    <clipPath id="acClip2"><rect x="0" y="266" width="281" height="190" rx="24" /></clipPath>
+    <clipPath id="acClip3"><rect x="299.5" y="266" width="281" height="190" rx="24" /></clipPath>
+{sheen_defs("acSheenW", 0.28)}
   </defs>
 {story_bar(3, is_dark)}
 
@@ -728,19 +806,23 @@ def build_activity(stats, font_css, is_dark):
   <rect x="0" y="28" width="564" height="220" rx="24" fill="{mint}" />
   <text x="32" y="64" font-family="{MONO_FONT}" font-size="13.5" letter-spacing="1.6" fill="#0E302B">WEEKLY RHYTHM &#183; {stats['year']}</text>
 {chr(10).join(wbars)}
+{sheen_sweep("acClip0", "acSheenW", 0, 28, 564, 220, "6.8s", "0.6s", 140)}
 
   <!-- Row 1 Right: PEAK DAY EVER (Electric Yellow) -->
   <rect x="582" y="28" width="298" height="220" rx="24" fill="{yellow}" />
+  <circle cx="836" cy="64" r="14" fill="none" stroke="#0D0E0A" stroke-opacity="0.22" stroke-width="2"><animate attributeName="r" values="8;20;8" dur="3.8s" repeatCount="indefinite" /><animate attributeName="opacity" values="0.7;0.1;0.7" dur="3.8s" repeatCount="indefinite" /></circle>
   <text x="614" y="64" font-family="{MONO_FONT}" font-size="13.5" letter-spacing="1.6" fill="#2E2600">PEAK DAY</text>
   <text x="610" y="144" font-family="{DISPLAY_FONT}" font-size="90" font-weight="800" letter-spacing="-3" fill="{ink}">{stats['peak_count']}</text>
   <text x="614" y="182" font-family="{DISPLAY_FONT}" font-size="18.5" font-weight="600" letter-spacing="-0.2" fill="#211C00">{day_word}</text>
   <text x="614" y="224" font-family="{MONO_FONT}" font-size="11.5" letter-spacing="0.9" fill="#2E2600">{stats['peak_label']}</text>
+{sheen_sweep("acClip1", "acSheenW", 582, 28, 298, 220, "7.4s", "2.0s", 100)}
 
   <!-- Row 2 Card 1: ACTIVE DAYS (Coral) -->
   <rect x="0" y="266" width="281" height="190" rx="24" fill="{coral}" />
   <text x="30" y="302" font-family="{MONO_FONT}" font-size="13.5" letter-spacing="1.6" fill="#2E120E">ACTIVE DAYS</text>
   <text x="28" y="382" font-family="{DISPLAY_FONT}" font-size="72" font-weight="800" letter-spacing="-2.4" fill="{ink}">{stats['active_days']}</text>
   <text x="30" y="428" font-family="{MONO_FONT}" font-size="11.2" letter-spacing="0.7" fill="#2E120E">{stats['active_pct']}% OF {stats['elapsed_days']}D &#183; AVG {stats['avg_per_active']}/D</text>
+{sheen_sweep("acClip2", "acSheenW", 0, 266, 281, 190, "8.4s", "3.0s", 96)}
 
   <!-- Row 2 Card 2: CODER VIBE (Acid Lime) -->
   <rect x="299.5" y="266" width="281" height="190" rx="24" fill="{lime}" />
@@ -748,12 +830,11 @@ def build_activity(stats, font_css, is_dark):
   <text x="329.5" y="302" font-family="{MONO_FONT}" font-size="13.5" letter-spacing="1.6" fill="#1C2108">CODER VIBE</text>
   <text x="327.5" y="380" font-family="{DISPLAY_FONT}" font-size="50" font-weight="800" letter-spacing="-1.6" fill="{ink}">{vibe_title}</text>
   <text x="329.5" y="428" font-family="{MONO_FONT}" font-size="11.2" letter-spacing="0.7" fill="#1C2108">{vibe_sub}</text>
+{sheen_sweep("acClip3", "acSheenW", 299.5, 266, 281, 190, "7.8s", "1.4s", 96)}
 
-  <!-- Row 2 Card 3: COMMUNITY (Dark Slate with live dot) -->
+  <!-- Row 2 Card 3: COMMUNITY (Dark Slate with live radar ping) -->
   <rect x="599" y="266" width="281" height="190" rx="24" fill="{slate_bg}" stroke="{slate_border}" stroke-width="1.5" />
-  <circle cx="842" cy="297" r="5" fill="#00E664">
-    <animate attributeName="opacity" values="1;0.35;1" dur="2.2s" repeatCount="indefinite" />
-  </circle>
+{radar_dot(842, 297, 4.5, "#00E664", "2.2s")}
   <text x="629" y="302" font-family="{MONO_FONT}" font-size="13.5" letter-spacing="1.6" fill="#8B949E">COMMUNITY</text>
   <text x="627" y="380" font-family="{DISPLAY_FONT}" font-size="72" font-weight="800" letter-spacing="-2.4" fill="#FFFFFF">{stats['followers']}</text>
   <text x="{627 + len(str(stats['followers'])) * 46 + 14}" y="380" font-family="{DISPLAY_FONT}" font-size="20" font-weight="600" fill="#8B949E">{follower_word}</text>
@@ -775,29 +856,29 @@ def build_projects(stats, font_css, is_dark):
         (
             0, 88, 536, 148, "#DDFB3F", ink, "#1F2606",
             "#0D0E0A", "#DDFB3F",
-            '<circle cx="510" cy="222" r="70" fill="#0D0E0A" fill-opacity="0.08" />'
-            + f'<path d="{sparkle_path(484, 152, 16, 3.6)}" fill="#0D0E0A" fill-opacity="0.16" />',
+            '<circle cx="510" cy="222" r="70" fill="#0D0E0A" fill-opacity="0.08"><animate attributeName="r" values="66;75;66" dur="5.6s" repeatCount="indefinite" /></circle>'
+            + f'<g transform="translate(484 152)"><path d="{sparkle_path(0, 0, 16, 3.6)}" fill="#0D0E0A" fill-opacity="0.18"><animateTransform attributeName="transform" type="rotate" values="0;90;0" dur="8s" repeatCount="indefinite" /></path></g>',
             "#0D0E0A", "#DDFB3F", True,
         ),
         (
             554, 88, 326, 148, "#FF68B6", ink, "#2A121E",
             "#0D0E0A", "#FF68B6",
-            '<circle cx="868" cy="236" r="72" fill="#FF9AD0" fill-opacity="0.55" />',
+            '<circle cx="868" cy="236" r="72" fill="#FF9AD0" fill-opacity="0.55"><animate attributeName="r" values="66;78;66" dur="6.2s" repeatCount="indefinite" /></circle>',
             "#0D0E0A", "#FF9AD0", False,
         ),
         (
             0, 254, 478, 132, "#0C21F5", "#FFFFFF", "#D8E0FF",
             "#FFFFFF", "#FFFFFF",
-            '<rect x="418" y="328" width="76" height="76" rx="18" transform="rotate(18 456 366)" fill="#FFFFFF" fill-opacity="0.09" />'
+            '<rect x="418" y="328" width="76" height="76" rx="18" fill="#FFFFFF" fill-opacity="0.09"><animateTransform attributeName="transform" type="rotate" values="12 456 366;24 456 366;12 456 366" dur="6.6s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0;0.5;1" /></rect>'
             + f'<g transform="translate(442 292)"><path d="{sparkle_path(0, 0, 18, 4.0)}" fill="#DDFF45">'
-            + '<animateTransform attributeName="transform" type="scale" values="0.90;1.08;0.90" dur="3.8s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0;0.5;1" />'
-            + '</path></g>',
+            + '<animateTransform attributeName="transform" type="scale" values="0.86;1.14;0.86" dur="3.4s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0;0.5;1" />'
+            + '</path><animateTransform attributeName="transform" type="rotate" values="0;90;0" additive="sum" dur="7.4s" repeatCount="indefinite" /></g>',
             "#DDFB3F", ink, False,
         ),
         (
             496, 254, 384, 132, "#D0C2FF", ink, "#241D3C",
             "#1E1833", "#D0C2FF",
-            '<circle cx="866" cy="380" r="64" fill="#AE94FF" fill-opacity="0.5" />',
+            '<circle cx="866" cy="380" r="64" fill="#AE94FF" fill-opacity="0.5"><animate attributeName="r" values="58;70;58" dur="5.8s" repeatCount="indefinite" /></circle>',
             "#FF6A2B", ink, False,
         ),
     ]
@@ -806,6 +887,8 @@ def build_projects(stats, font_css, is_dark):
         '    <pattern id="hatchProj" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">',
         '      <line x1="0" y1="0" x2="0" y2="6" stroke="#0D0E0A" stroke-width="1.5" stroke-opacity="0.06" />',
         '    </pattern>',
+        sheen_defs("projSheenW", 0.28),
+        sheen_defs("projSheenD", 0.14),
     ]
     cards = []
 
@@ -879,7 +962,8 @@ def build_projects(stats, font_css, is_dark):
             f'  <path d="{star_icon_path(sx + 18, sy + 12, 5.8, 2.5)}" fill="{s_star}" />\n'
             f'  <text x="{sx + 34}" y="{sy + 16}" text-anchor="middle" font-family="{MONO_FONT}" font-size="11.5" font-weight="500" fill="{s_fg}">{r["stars"]}</text>\n'
             f'  <text x="{px + 26}" y="{title_y}" font-family="{DISPLAY_FONT}" font-size="{t_fs}" font-weight="800" letter-spacing="-0.8" fill="{fg}">{html.escape(display_name)}</text>\n'
-            f'  <text x="{px + 26}" y="{sub_y}" font-family="{MONO_FONT}" font-size="11.2" font-weight="500" fill="{sub_fg}">{html.escape(sub_line)}</text>'
+            f'  <text x="{px + 26}" y="{sub_y}" font-family="{MONO_FONT}" font-size="11.2" font-weight="500" fill="{sub_fg}">{html.escape(sub_line)}</text>\n'
+            + sheen_sweep(clip_id, "projSheenD" if i == 2 else "projSheenW", px, py, cw, ch, f"{6.6 + i * 0.9:.1f}s", f"{i * 1.1:.1f}s", 110)
         )
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}" role="img" aria-label="Featured public repositories for {stats['username']}">
@@ -891,9 +975,7 @@ def build_projects(stats, font_css, is_dark):
   <text x="2" y="64" font-family="{MONO_FONT}" font-size="13.5" font-weight="500" letter-spacing="2" fill="{label_col}">FEATURED REPOSITORIES</text>
   <text x="{WIDTH - 2}" y="68" text-anchor="end" font-family="{DISPLAY_FONT}" font-size="38" font-weight="800" letter-spacing="-0.8" fill="{text_primary}">{stats['public_repos']}<tspan dx="7" fill="{label_col}" font-weight="600" font-size="22">Public</tspan></text>
 {chr(10).join(cards)}
-  <circle cx="8" cy="410" r="4" fill="#00E664">
-    <animate attributeName="opacity" values="1;0.3;1" dur="2s" repeatCount="indefinite" />
-  </circle>
+{radar_dot(8, 410, 4, "#00E664", "2.1s")}
   <text x="20" y="414" font-family="{MONO_FONT}" font-size="10.8" font-weight="500" letter-spacing="0.9" fill="{meta_col}">LIVE SYNC &#183; UPDATED {stats['updated_wib']} &#183; AUTO-REFRESH EVERY 30M</text>
   <text x="{WIDTH - 2}" y="414" text-anchor="end" font-family="{MONO_FONT}" font-size="10.8" font-weight="500" letter-spacing="0.9" fill="{meta_col}">@{stats['username'].upper()}</text>
 </svg>
@@ -939,9 +1021,16 @@ def build_graph(stats, font_css, is_dark):
         col, row, lvl = c["col"], c["row"], max(0, min(4, c["level"]))
         x = round(grid_x + col * pitch, 1)
         y = round(grid_y + row * pitch, 1)
-        rects.append(
-            f'    <rect x="{x}" y="{y}" width="{cell_size}" height="{cell_size}" rx="2.6" fill="{ramp[lvl]}" />'
-        )
+        if lvl >= 3:
+            rects.append(
+                f'    <rect x="{x}" y="{y}" width="{cell_size}" height="{cell_size}" rx="2.6" fill="{ramp[lvl]}">'
+                f'<animate attributeName="opacity" values="1;0.58;1" dur="3.4s" begin="{(col % 18) * 0.14:.2f}s" repeatCount="indefinite" />'
+                f'</rect>'
+            )
+        else:
+            rects.append(
+                f'    <rect x="{x}" y="{y}" width="{cell_size}" height="{cell_size}" rx="2.6" fill="{ramp[lvl]}" />'
+            )
         if row == 0:
             mo = int(c["date"].split("-")[1])
             if mo != last_month and col - last_label_col >= 3:
@@ -1002,6 +1091,10 @@ def build_graph(stats, font_css, is_dark):
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}" role="img" aria-label="{total_fmt} contributions in the last year, {all_time_fmt} all-time total">
   <title>{total_fmt} Contributions in the Last Year ({all_time_fmt} All-Time)</title>{font_css}
+  <defs>
+    <clipPath id="grPillClip"><rect x="150" y="256" width="{badge_w}" height="26" rx="13" /></clipPath>
+{sheen_defs("grSheen", 0.45)}
+  </defs>
   <rect x="0.6" y="0.6" width="{WIDTH - 1.2}" height="{height - 1.2}" rx="24" fill="{card_bg}" stroke="{card_border}" stroke-width="1.2" />
 
   <text x="28" y="34" font-family="{MONO_FONT}" font-size="11.5" letter-spacing="1.6" fill="{label_col}">CONTRIBUTION GRAPH &#183; {scope_label}</text>
@@ -1009,9 +1102,7 @@ def build_graph(stats, font_css, is_dark):
   <text x="{label_offset_x}" y="79" font-family="{DISPLAY_FONT}" font-size="16.5" font-weight="600" fill="{label_col}">contributions in the last year</text>
 
   <rect x="{pill_x}" y="22" width="{pill_w}" height="28" rx="14" fill="{pill_bg}" stroke="{card_border}" stroke-width="1" />
-  <circle cx="{pill_x + 16}" cy="36" r="4" fill="#00E664">
-    <animate attributeName="opacity" values="1;0.3;1" dur="2s" repeatCount="indefinite" />
-  </circle>
+{radar_dot(pill_x + 16, 36, 4, "#00E664", "2.1s")}
   <text x="{pill_x + 28}" y="40" font-family="{MONO_FONT}" font-size="10.2" letter-spacing="0.6" fill="{label_col}">{pill_text}</text>
 
 {chr(10).join(legend_parts)}
@@ -1025,6 +1116,7 @@ def build_graph(stats, font_css, is_dark):
   <text x="28" y="274" font-family="{MONO_FONT}" font-size="11" letter-spacing="1.2" fill="{label_col}">ALL-TIME TOTAL</text>
   <rect x="150" y="256" width="{badge_w}" height="26" rx="13" fill="{lime}" />
   <text x="{150 + badge_w / 2:.1f}" y="274" text-anchor="middle" font-family="{DISPLAY_FONT}" font-size="15" font-weight="800" fill="{ink}">{all_time_fmt}</text>
+{sheen_sweep("grPillClip", "grSheen", 150, 256, badge_w, 26, "4.8s", "0.8s", 46)}
 {priv_note}
   <text x="{WIDTH - 28}" y="274" text-anchor="end" font-family="{MONO_FONT}" font-size="11.2" fill="{sub_col}">{yearly_line}</text>
 </svg>
