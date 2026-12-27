@@ -82,7 +82,11 @@ jobs:
 
       - name: Patch Snake Head with Custom Image
 
-        run: python3 scripts/patch_snake_head.py dist/github-snake-dark.svg dist/github-snake.svg
+        run: |
+          mkdir -p dist-patched
+          cp dist/* dist-patched/
+          chmod u+w dist-patched/*
+          python3 scripts/patch_snake_head.py dist-patched/github-snake-dark.svg dist-patched/github-snake.svg
 
 
 
@@ -96,7 +100,7 @@ jobs:
 
           github_token: ${{ secrets.GITHUB_TOKEN }}
 
-          publish_dir: ./dist
+          publish_dir: ./dist-patched
 
           publish_branch: output
 
