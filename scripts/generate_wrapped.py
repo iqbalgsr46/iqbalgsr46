@@ -558,10 +558,11 @@ def build_stats(stats, font_css, is_dark):
     longest = stats["longest_streak"]
     streak_word = "day in a row" if longest == 1 else "days in a row"
     total_c = stats["total_contributions"]
+    total_c_fmt = f"{total_c:,}"
     # Adjust font size if total reaches 4+ digits so it never approaches the July/Aug bars
-    total_fs = 82 if total_c >= 1000 else 90
+    total_fs = 76 if total_c >= 1000 else 90
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}" role="img" aria-label="{stats['year']} GitHub stats: {total_c} contributions, {longest}-day streak, best month {stats['best_month']}, best day {stats['best_day']}, {stats['total_stars']} stars">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}" role="img" aria-label="{stats['year']} GitHub stats: {total_c_fmt} contributions, {longest}-day streak, best month {stats['best_month']}, best day {stats['best_day']}, {stats['total_stars']} stars">
   <title>{stats['year']} GitHub Wrapped Stats</title>{font_css}
   <defs>
     <pattern id="hatchCard" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
@@ -573,7 +574,7 @@ def build_stats(stats, font_css, is_dark):
   <rect x="0" y="28" width="564" height="220" rx="24" fill="{lime}" />
   <rect x="0" y="28" width="564" height="220" rx="24" fill="url(#hatchCard)" />
   <text x="32" y="64" font-family="{MONO_FONT}" font-size="13.5" letter-spacing="1.6" fill="#1C2108">CONTRIBUTIONS</text>
-  <text x="28" y="144" font-family="{DISPLAY_FONT}" font-size="{total_fs}" font-weight="800" letter-spacing="-3" fill="{ink}">{total_c}</text>
+  <text x="28" y="144" font-family="{DISPLAY_FONT}" font-size="{total_fs}" font-weight="800" letter-spacing="-3" fill="{ink}">{total_c_fmt}</text>
 {chr(10).join(bars)}
 
   <rect x="582" y="28" width="298" height="220" rx="24" fill="{pink}" />
