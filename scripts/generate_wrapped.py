@@ -763,51 +763,139 @@ def build_activity(stats, font_css, is_dark):
 
 
 def build_projects(stats, font_css, is_dark):
-    height = 338
+    height = 426
     text_primary = "#FFFFFF" if is_dark else "#111827"
     label_col = "#B5BDC6" if is_dark else "#57606A"
-    card_bg = "#161B22" if is_dark else "#F6F8FA"
-    card_border = "#30363D" if is_dark else "#D0D7DE"
     meta_col = "#9DA7B3" if is_dark else "#57606A"
-    accents = ["#DDFB3F", "#FF68B6", "#D0C2FF", "#FF6A2B"]
+    ink = "#0D0E0A"
 
-    repos = stats["featured_repos"]
+    repos = stats["featured_repos"][:4]
+    # Asymmetric Spotify Wrapped bento layouts: (x, y, w, h, bg, fg, sub_fg, pill_bg, pill_fg, deco_markup, star_bg, star_fg, hatch)
+    slots = [
+        (
+            0, 88, 536, 148, "#DDFB3F", ink, "#1F2606",
+            "#0D0E0A", "#DDFB3F",
+            '<circle cx="510" cy="222" r="70" fill="#0D0E0A" fill-opacity="0.08" />'
+            + f'<path d="{sparkle_path(484, 152, 16, 3.6)}" fill="#0D0E0A" fill-opacity="0.16" />',
+            "#0D0E0A", "#DDFB3F", True,
+        ),
+        (
+            554, 88, 326, 148, "#FF68B6", ink, "#2A121E",
+            "#0D0E0A", "#FF68B6",
+            '<circle cx="868" cy="236" r="72" fill="#FF9AD0" fill-opacity="0.55" />',
+            "#0D0E0A", "#FF9AD0", False,
+        ),
+        (
+            0, 254, 478, 132, "#0C21F5", "#FFFFFF", "#D8E0FF",
+            "#FFFFFF", "#FFFFFF",
+            '<rect x="418" y="328" width="76" height="76" rx="18" transform="rotate(18 456 366)" fill="#FFFFFF" fill-opacity="0.09" />'
+            + f'<g transform="translate(442 292)"><path d="{sparkle_path(0, 0, 18, 4.0)}" fill="#DDFF45">'
+            + '<animateTransform attributeName="transform" type="scale" values="0.90;1.08;0.90" dur="3.8s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0;0.5;1" />'
+            + '</path></g>',
+            "#DDFB3F", ink, False,
+        ),
+        (
+            496, 254, 384, 132, "#D0C2FF", ink, "#241D3C",
+            "#1E1833", "#D0C2FF",
+            '<circle cx="866" cy="380" r="64" fill="#AE94FF" fill-opacity="0.5" />',
+            "#FF6A2B", ink, False,
+        ),
+    ]
+
+    defs_parts = [
+        '    <pattern id="hatchProj" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">',
+        '      <line x1="0" y1="0" x2="0" y2="6" stroke="#0D0E0A" stroke-width="1.5" stroke-opacity="0.06" />',
+        '    </pattern>',
+    ]
     cards = []
-    positions = [(0, 90), (449, 90), (0, 210), (449, 210)]
-    cw, ch = 431, 102
 
-    for i, r in enumerate(repos[:4]):
-        px, py = positions[i]
-        acc = accents[i % len(accents)]
-        clip_id = f"repoClip{i}"
-        lang_col = LANG_COLORS.get(r["language"], "#5EEAD4")
-        display_name = truncate(r["name"], 26)
-        sub_text = truncate(r["description"], 44) if r["description"] else f"Public repository \u00b7 {r['size_fmt']}"
-        star_fill = "#FFE14D" if r["stars"] > 0 else meta_col
+    for i, r in enumerate(repos):
+        px, py, cw, ch, bg, fg, sub_fg, pill_bg, pill_fg, deco, star_bg, star_fg, use_hatch = slots[i]
+        clip_id = f"projCardClip{i}"
+        defs_parts.append(f'    <clipPath id="{clip_id}"><rect x="{px}" y="{py}" width="{cw}" height="{ch}" rx="26" /></clipPath>')
+
+        if i == 0:
+            tag = "01 \u00b7 LATEST PUSH"
+        elif i == 1:
+            tag = "02 \u00b7 RECENT"
+        elif r["stars"] > 0:
+            tag = f"0{i + 1} \u00b7 STARRED GEM"
+        else:
+            tag = f"0{i + 1} \u00b7 FEATURED"
+
+        tag_w = int(len(tag) * 7.6 + 24)
+        pill_op = ' fill-opacity="0.20"' if (i == 2) else ""
+
+        # Dynamic readable title size per card width
+        name = r["name"]
+        nlen = len(name)
+        if i == 0:
+            t_fs = 29 if nlen <= 18 else (25 if nlen <= 24 else 21)
+            display_name = truncate(name, 30)
+            title_y = py + 84
+            sub_y = py + 120
+        elif i == 1:
+            t_fs = 26 if nlen <= 14 else (21 if nlen <= 19 else 17)
+            display_name = truncate(name, 22)
+            title_y = py + 84
+            sub_y = py + 120
+        elif i == 2:
+            t_fs = 25 if nlen <= 20 else (22 if nlen <= 24 else 18)
+            display_name = truncate(name, 28)
+            title_y = py + 78
+            sub_y = py + 109
+        else:
+            t_fs = 29 if nlen <= 12 else (23 if nlen <= 19 else 18)
+            display_name = truncate(name, 24)
+            title_y = py + 78
+            sub_y = py + 109
+
+        sub_line = f"{r['language']} \u00b7 {r['size_fmt']} \u00b7 {r['pushed_fmt']}" if cw >= 360 else f"{r['language']} \u00b7 {r['size_fmt']}"
+        if i == 1:
+            sub_line = f"{r['language']} \u00b7 {r['pushed_fmt']}"
+
+        hatch_rect = f'  <rect x="{px}" y="{py}" width="{cw}" height="{ch}" rx="26" fill="url(#hatchProj)" />\n' if use_hatch else ""
+
+        # Star pill badge
+        star_w = 52
+        if i in (0, 1):
+            sx, sy = px + cw - star_w - 22, py + 22
+            s_bg_op = ' fill-opacity="0.14"' if r["stars"] == 0 else ""
+            s_fg = fg if r["stars"] == 0 else star_fg
+            s_star = fg if r["stars"] == 0 else star_fg
+        else:
+            sx, sy = px + cw - star_w - 22, py + ch - 42
+            s_bg_op = ""
+            s_fg = star_fg
+            s_star = star_fg
 
         cards.append(
-            f'  <defs><clipPath id="{clip_id}"><rect x="{px}" y="{py}" width="{cw}" height="{ch}" rx="20" /></clipPath></defs>\n'
-            f'  <rect x="{px}" y="{py}" width="{cw}" height="{ch}" rx="20" fill="{card_bg}" stroke="{card_border}" stroke-width="1.2" />\n'
-            f'  <g clip-path="url(#{clip_id})"><rect x="{px}" y="{py}" width="9" height="{ch}" fill="{acc}" /></g>\n'
-            f'  <text x="{px + 28}" y="{py + 38}" font-family="{DISPLAY_FONT}" font-size="19" font-weight="800" letter-spacing="-0.4" fill="{text_primary}">{html.escape(display_name)}</text>\n'
-            f'  <text x="{px + 28}" y="{py + 60}" font-family="{DISPLAY_FONT}" font-size="13" font-weight="600" fill="{meta_col}">{html.escape(sub_text)}</text>\n'
-            f'  <circle cx="{px + 33}" cy="{py + 82}" r="4.5" fill="{lang_col}" />\n'
-            f'  <text x="{px + 44}" y="{py + 86}" font-family="{MONO_FONT}" font-size="11" fill="{meta_col}">{html.escape(r["language"])} &#183; {r["pushed_fmt"]}</text>\n'
-            f'  <path d="{star_icon_path(px + cw - 42, py + 81, 6.2, 2.7)}" fill="{star_fill}" />\n'
-            f'  <text x="{px + cw - 30}" y="{py + 86}" font-family="{MONO_FONT}" font-size="11.5" fill="{text_primary if r["stars"] > 0 else meta_col}">{r["stars"]}</text>'
+            f'  <rect x="{px}" y="{py}" width="{cw}" height="{ch}" rx="26" fill="{bg}" />\n'
+            f'{hatch_rect}'
+            f'  <g clip-path="url(#{clip_id})">{deco}</g>\n'
+            f'  <rect x="{px + 26}" y="{py + 22}" width="{tag_w}" height="24" rx="12" fill="{pill_bg}"{pill_op} />\n'
+            f'  <text x="{px + 26 + tag_w / 2:.1f}" y="{py + 38}" text-anchor="middle" font-family="{MONO_FONT}" font-size="10.2" font-weight="500" letter-spacing="0.8" fill="{pill_fg}">{tag}</text>\n'
+            f'  <rect x="{sx}" y="{sy}" width="{star_w}" height="24" rx="12" fill="{star_bg}"{s_bg_op} />\n'
+            f'  <path d="{star_icon_path(sx + 18, sy + 12, 5.8, 2.5)}" fill="{s_star}" />\n'
+            f'  <text x="{sx + 34}" y="{sy + 16}" text-anchor="middle" font-family="{MONO_FONT}" font-size="11.5" font-weight="500" fill="{s_fg}">{r["stars"]}</text>\n'
+            f'  <text x="{px + 26}" y="{title_y}" font-family="{DISPLAY_FONT}" font-size="{t_fs}" font-weight="800" letter-spacing="-0.8" fill="{fg}">{html.escape(display_name)}</text>\n'
+            f'  <text x="{px + 26}" y="{sub_y}" font-family="{MONO_FONT}" font-size="11.2" font-weight="500" fill="{sub_fg}">{html.escape(sub_line)}</text>'
         )
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}" role="img" aria-label="Featured public repositories for {stats['username']}">
   <title>Featured Repositories {stats['year']}</title>{font_css}
+  <defs>
+{chr(10).join(defs_parts)}
+  </defs>
 {story_bar(4, is_dark)}
-  <text x="2" y="64" font-family="{MONO_FONT}" font-size="14" letter-spacing="2" fill="{label_col}">FEATURED REPOSITORIES</text>
-  <text x="{WIDTH - 2}" y="68" text-anchor="end" font-family="{DISPLAY_FONT}" font-size="36" font-weight="800" letter-spacing="-0.8" fill="{text_primary}">{stats['public_repos']}<tspan dx="6" fill="{label_col}" font-weight="600" font-size="24">Public</tspan></text>
+  <text x="2" y="64" font-family="{MONO_FONT}" font-size="13.5" font-weight="500" letter-spacing="2" fill="{label_col}">FEATURED REPOSITORIES</text>
+  <text x="{WIDTH - 2}" y="68" text-anchor="end" font-family="{DISPLAY_FONT}" font-size="38" font-weight="800" letter-spacing="-0.8" fill="{text_primary}">{stats['public_repos']}<tspan dx="7" fill="{label_col}" font-weight="600" font-size="22">Public</tspan></text>
 {chr(10).join(cards)}
-  <circle cx="8" cy="328" r="4" fill="#00E664">
+  <circle cx="8" cy="410" r="4" fill="#00E664">
     <animate attributeName="opacity" values="1;0.3;1" dur="2s" repeatCount="indefinite" />
   </circle>
-  <text x="20" y="332" font-family="{MONO_FONT}" font-size="11" letter-spacing="0.9" fill="{meta_col}">LIVE SYNC &#183; UPDATED {stats['updated_wib']} &#183; AUTO-REFRESH EVERY 30M</text>
-  <text x="{WIDTH - 2}" y="332" text-anchor="end" font-family="{MONO_FONT}" font-size="11" letter-spacing="0.9" fill="{meta_col}">@{stats['username'].upper()}</text>
+  <text x="20" y="414" font-family="{MONO_FONT}" font-size="10.8" font-weight="500" letter-spacing="0.9" fill="{meta_col}">LIVE SYNC &#183; UPDATED {stats['updated_wib']} &#183; AUTO-REFRESH EVERY 30M</text>
+  <text x="{WIDTH - 2}" y="414" text-anchor="end" font-family="{MONO_FONT}" font-size="10.8" font-weight="500" letter-spacing="0.9" fill="{meta_col}">@{stats['username'].upper()}</text>
 </svg>
 """
 
