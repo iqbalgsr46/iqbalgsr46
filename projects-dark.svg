@@ -86,6 +86,6 @@
   <g clip-path="url(#projCardClip3)" pointer-events="none"><g transform="translate(496 254)"><rect x="-150" y="-10" width="110" height="152" fill="url(#projSheenW)" transform="skewX(-18)"><animate attributeName="x" values="-150;471;471" keyTimes="0;0.34;1" dur="9.3s" begin="3.3s" repeatCount="indefinite" calcMode="spline" keySplines="0.33 0 0.2 1;0 0 1 1" /></rect></g></g>
   <circle cx="8" cy="410" r="4" fill="none" stroke="#00E664" stroke-width="1.5" opacity="0.8"><animate attributeName="r" values="4;12" dur="2.1s" repeatCount="indefinite" /><animate attributeName="opacity" values="0.75;0" dur="2.1s" repeatCount="indefinite" /></circle>
   <circle cx="8" cy="410" r="4" fill="#00E664"><animate attributeName="opacity" values="1;0.45;1" dur="2.1s" repeatCount="indefinite" /></circle>
-  <text x="20" y="414" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.8" font-weight="500" letter-spacing="0.9" fill="#9DA7B3">LIVE SYNC &#183; UPDATED 28 DEC 2026 15:33 WIB &#183; AUTO-REFRESH EVERY 30M</text>
+  <text x="20" y="414" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.8" font-weight="500" letter-spacing="0.9" fill="#9DA7B3">LIVE SYNC &#183; UPDATED 29 DEC 2026 02:38 WIB &#183; AUTO-REFRESH EVERY 30M</text>
   <text x="878" y="414" text-anchor="end" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.8" font-weight="500" letter-spacing="0.9" fill="#9DA7B3">@IQBALGSR46</text>
 </svg>
