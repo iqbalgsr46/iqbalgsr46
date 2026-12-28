@@ -36,7 +36,7 @@
   <rect x="592.7" y="22" width="248" height="28" rx="14" fill="#FFFFFF" stroke="#D0D7DE" stroke-width="1" />
   <circle cx="608.7" cy="36" r="4" fill="none" stroke="#00E664" stroke-width="1.5" opacity="0.8"><animate attributeName="r" values="4;12" dur="2.1s" repeatCount="indefinite" /><animate attributeName="opacity" values="0.75;0" dur="2.1s" repeatCount="indefinite" /></circle>
   <circle cx="608.7" cy="36" r="4" fill="#00E664"><animate attributeName="opacity" values="1;0.45;1" dur="2.1s" repeatCount="indefinite" /></circle>
-  <text x="620.7" y="40" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.2" letter-spacing="0.6" fill="#57606A">LIVE · 28 DEC 2026 08:26 WIB</text>
+  <text x="620.7" y="40" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.2" letter-spacing="0.6" fill="#57606A">LIVE · 28 DEC 2026 15:33 WIB</text>
 
   <text x="723.7" y="90" text-anchor="end" font-family="'JetBrains Mono', Consolas, monospace" font-size="10" letter-spacing="0.8" fill="#57606A">LESS</text>
   <rect x="731.7" y="80" width="11" height="11" rx="2.4" fill="#EBEDF0" />
