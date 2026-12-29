@@ -66,7 +66,7 @@
   <rect x="0" y="266" width="281" height="190" rx="24" fill="#FF8A7A" />
   <text x="30" y="302" font-family="'JetBrains Mono', Consolas, monospace" font-size="13.5" letter-spacing="1.6" fill="#2E120E">ACTIVE DAYS</text>
   <text x="28" y="382" font-family="'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="72" font-weight="800" letter-spacing="-2.4" fill="#0D0E0A">106</text>
-  <text x="30" y="428" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.2" letter-spacing="0.7" fill="#2E120E">29.2% OF 363D &#183; AVG 9.6/D</text>
+  <text x="30" y="428" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.2" letter-spacing="0.7" fill="#2E120E">29.1% OF 364D &#183; AVG 9.6/D</text>
   <g clip-path="url(#acClip2)" pointer-events="none"><g transform="translate(0 266)"><rect x="-136" y="-10" width="96" height="210" fill="url(#acSheenW)" transform="skewX(-18)"><animate attributeName="x" values="-136;389;389" keyTimes="0;0.34;1" dur="8.4s" begin="3.0s" repeatCount="indefinite" calcMode="spline" keySplines="0.33 0 0.2 1;0 0 1 1" /></rect></g></g>
 
   <!-- Row 2 Card 2: CODER VIBE (Acid Lime) -->
