@@ -1,13 +1,13 @@
 {
   "username": "iqbalgsr46",
-  "year": 2026,
-  "updated_wib": "31 DEC 2026 22:54 WIB",
-  "public_repos": 25,
+  "year": 2027,
+  "updated_wib": "01 JAN 2027 22:16 WIB",
+  "public_repos": 26,
   "followers": 3,
   "following": 2,
-  "total_stars": 3,
-  "total_contributions": 1022,
-  "rolling_total": 1025,
+  "total_stars": 4,
+  "total_contributions": 4,
+  "rolling_total": 1030,
   "rolling_cells": [
     {
       "date": "2025-12-28",
@@ -2587,100 +2587,118 @@
     },
     {
       "date": "2026-12-31",
-      "count": 3,
+      "count": 4,
       "level": 1,
       "row": 4,
+      "col": 52
+    },
+    {
+      "date": "2027-01-01",
+      "count": 4,
+      "level": 1,
+      "row": 5,
       "col": 52
     }
   ],
   "rolling_includes_private": false,
   "rolling_private": 0,
-  "all_time_total": 1026,
+  "all_time_total": 1031,
   "all_time_private": 0,
   "yearly_totals": {
     "2023": 1,
     "2024": 0,
     "2025": 3,
-    "2026": 1022
+    "2026": 1023,
+    "2027": 4
   },
-  "elapsed_days": 365,
-  "active_days": 107,
-  "active_pct": 29.3,
-  "avg_per_active": 9.6,
+  "elapsed_days": 1,
+  "active_days": 1,
+  "active_pct": 100.0,
+  "avg_per_active": 4.0,
   "monthly": [
-    42,
-    7,
-    21,
-    47,
-    14,
-    63,
-    330,
-    334,
-    59,
-    23,
-    44,
-    38
+    4,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
   ],
-  "best_month": "Aug",
-  "best_month_count": 334,
+  "best_month": "Jan",
+  "best_month_count": 4,
   "weekday_totals": [
-    223,
-    50,
-    49,
-    61,
-    93,
-    219,
-    327
+    0,
+    0,
+    0,
+    0,
+    4,
+    0,
+    0
   ],
-  "best_day": "Sun",
-  "best_day_plural": "SUNDAYS",
-  "best_day_count": 327,
-  "weekend_total": 546,
-  "weekend_pct": 53,
-  "peak_count": 121,
-  "peak_label": "AUG 01, 2026 \u00b7 SAT",
-  "longest_streak": 10,
+  "best_day": "Fri",
+  "best_day_plural": "FRIDAYS",
+  "best_day_count": 4,
+  "weekend_total": 0,
+  "weekend_pct": 0,
+  "peak_count": 4,
+  "peak_label": "JAN 01, 2027 \u00b7 FRI",
+  "longest_streak": 1,
   "current_streak": 1,
   "top_languages": [
     {
-      "name": "JavaScript",
-      "bytes": 2591139,
-      "pct": 41.9
+      "name": "TypeScript",
+      "bytes": 2765137,
+      "pct": 41.0
     },
     {
-      "name": "TypeScript",
-      "bytes": 2491786,
-      "pct": 40.3
+      "name": "JavaScript",
+      "bytes": 2591139,
+      "pct": 38.4
     },
     {
       "name": "PHP",
       "bytes": 480707,
-      "pct": 7.8
+      "pct": 7.1
     },
     {
       "name": "CSS",
-      "bytes": 206844,
-      "pct": 3.3
+      "bytes": 318710,
+      "pct": 4.7
     },
     {
       "name": "Python",
       "bytes": 160146,
-      "pct": 2.6
+      "pct": 2.4
+    },
+    {
+      "name": "Rust",
+      "bytes": 120100,
+      "pct": 1.8
     },
     {
       "name": "Java",
       "bytes": 109891,
-      "pct": 1.8
+      "pct": 1.6
     },
     {
       "name": "HTML",
-      "bytes": 91995,
-      "pct": 1.5
+      "bytes": 92410,
+      "pct": 1.4
+    },
+    {
+      "name": "Kotlin",
+      "bytes": 61542,
+      "pct": 0.9
     },
     {
       "name": "PLpgSQL",
       "bytes": 41307,
-      "pct": 0.7
+      "pct": 0.6
     },
     {
       "name": "PowerShell",
@@ -2700,6 +2718,16 @@
   ],
   "featured_repos": [
     {
+      "name": "HSRI-OT",
+      "url": "https://github.com/iqbalgsr46/HSRI-OT",
+      "description": "Aplikasi pencatat absensi & lembur individu PT HSRI berbasis Rust + Tauri v2 dengan export Excel realtime",
+      "language": "TypeScript",
+      "stars": 1,
+      "forks": 0,
+      "size_fmt": "725 KB",
+      "pushed_fmt": "01 Jan 2027"
+    },
+    {
       "name": "SISTEM_POS_WEB_RESTORAN",
       "url": "https://github.com/iqbalgsr46/SISTEM_POS_WEB_RESTORAN",
       "description": "",
@@ -2708,16 +2736,6 @@
       "forks": 0,
       "size_fmt": "66.0 MB",
       "pushed_fmt": "22 Dec 2026"
-    },
-    {
-      "name": "DevTech_Store",
-      "url": "https://github.com/iqbalgsr46/DevTech_Store",
-      "description": "",
-      "language": "TypeScript",
-      "stars": 0,
-      "forks": 0,
-      "size_fmt": "5.5 MB",
-      "pushed_fmt": "31 Oct 2026"
     },
     {
       "name": "Game-Aksi-Pilah-Sampah",

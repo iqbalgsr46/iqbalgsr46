@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 186" width="880" height="186" role="img" aria-label="Top languages: JavaScript 41.9%, TypeScript 40.3%, PHP 7.8%, CSS 3.3%, Python 2.6%, Other 4.1%">
-  <title>Top Languages 2026</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 186" width="880" height="186" role="img" aria-label="Top languages: TypeScript 41.0%, JavaScript 38.4%, PHP 7.1%, CSS 4.7%, Python 2.4%, Other 6.4%">
+  <title>Top Languages 2027</title>
   <style>
     @font-face {
       font-family: 'Bricolage Grotesque';
@@ -42,25 +42,25 @@
   <rect x="534.0" y="6" width="168.0" height="4" rx="2" fill="#D0D7DE" />
   <rect x="712.0" y="6" width="168.0" height="4" rx="2" fill="#D0D7DE" />
   <text x="2" y="68" font-family="'JetBrains Mono', Consolas, monospace" font-size="13.5" font-weight="500" letter-spacing="2" fill="#57606A">TOP LANGUAGES</text>
-  <text x="878" y="72" text-anchor="end" font-family="'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="44" font-weight="800" letter-spacing="-1.0" fill="#111827">JavaScript</text>
+  <text x="878" y="72" text-anchor="end" font-family="'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="44" font-weight="800" letter-spacing="-1.0" fill="#111827">TypeScript</text>
   <rect x="0" y="92" width="880" height="28" rx="14" fill="#FFFFFF" opacity="0.25" />
   <g clip-path="url(#langBarClip)">
     <g clip-path="url(#langReveal)">
-      <rect x="0" y="92" width="366.22" height="28" fill="#DDFB3F" />
-      <rect x="368.72" y="92" width="352.14" height="28" fill="#FF68B6" />
-      <rect x="723.36" y="92" width="66.14" height="28" fill="#D0C2FF" />
-      <rect x="792.0" y="92" width="26.54" height="28" fill="#FF6A2B" />
-      <rect x="821.04" y="92" width="20.38" height="28" fill="#0C21F5" />
-      <rect x="843.92" y="92" width="36.08" height="28" fill="#5EEAD4" />
+      <rect x="0" y="92" width="358.3" height="28" fill="#DDFB3F" />
+      <rect x="360.8" y="92" width="335.42" height="28" fill="#FF68B6" />
+      <rect x="698.72" y="92" width="59.98" height="28" fill="#D0C2FF" />
+      <rect x="761.2" y="92" width="38.86" height="28" fill="#FF6A2B" />
+      <rect x="802.56" y="92" width="18.62" height="28" fill="#0C21F5" />
+      <rect x="823.68" y="92" width="56.32" height="28" fill="#5EEAD4" />
     </g>
     <rect x="-120" y="92" width="110" height="28" fill="url(#langSheen)">
       <animate attributeName="x" values="-120;920;920" keyTimes="0;0.42;1" dur="4.6s" begin="1.0s" repeatCount="indefinite" calcMode="spline" keySplines="0.33 0 0.2 1;0 0 1 1" />
     </rect>
   </g>
-  <circle cx="8.0" cy="150" r="5.5" fill="#DDFB3F"><animate attributeName="r" values="5.0;6.8;5.0" dur="3.0s" begin="0.00s" repeatCount="indefinite" /></circle><text x="21.0" y="155" font-family="'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="600" fill="#111827">JavaScript</text><text x="21.0" y="171" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" fill="#57606A">41.9%</text>
-  <circle cx="154.7" cy="150" r="5.5" fill="#FF68B6"><animate attributeName="r" values="5.0;6.8;5.0" dur="3.0s" begin="0.32s" repeatCount="indefinite" /></circle><text x="167.7" y="155" font-family="'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="600" fill="#111827">TypeScript</text><text x="167.7" y="171" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" fill="#57606A">40.3%</text>
-  <circle cx="301.3" cy="150" r="5.5" fill="#D0C2FF"><animate attributeName="r" values="5.0;6.8;5.0" dur="3.0s" begin="0.64s" repeatCount="indefinite" /></circle><text x="314.3" y="155" font-family="'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="600" fill="#111827">PHP</text><text x="314.3" y="171" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" fill="#57606A">7.8%</text>
-  <circle cx="448.0" cy="150" r="5.5" fill="#FF6A2B"><animate attributeName="r" values="5.0;6.8;5.0" dur="3.0s" begin="0.96s" repeatCount="indefinite" /></circle><text x="461.0" y="155" font-family="'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="600" fill="#111827">CSS</text><text x="461.0" y="171" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" fill="#57606A">3.3%</text>
-  <circle cx="594.7" cy="150" r="5.5" fill="#0C21F5"><animate attributeName="r" values="5.0;6.8;5.0" dur="3.0s" begin="1.28s" repeatCount="indefinite" /></circle><text x="607.7" y="155" font-family="'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="600" fill="#111827">Python</text><text x="607.7" y="171" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" fill="#57606A">2.6%</text>
-  <circle cx="741.3" cy="150" r="5.5" fill="#5EEAD4"><animate attributeName="r" values="5.0;6.8;5.0" dur="3.0s" begin="1.60s" repeatCount="indefinite" /></circle><text x="754.3" y="155" font-family="'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="600" fill="#111827">Other</text><text x="754.3" y="171" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" fill="#57606A">4.1%</text>
+  <circle cx="8.0" cy="150" r="5.5" fill="#DDFB3F"><animate attributeName="r" values="5.0;6.8;5.0" dur="3.0s" begin="0.00s" repeatCount="indefinite" /></circle><text x="21.0" y="155" font-family="'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="600" fill="#111827">TypeScript</text><text x="21.0" y="171" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" fill="#57606A">41.0%</text>
+  <circle cx="154.7" cy="150" r="5.5" fill="#FF68B6"><animate attributeName="r" values="5.0;6.8;5.0" dur="3.0s" begin="0.32s" repeatCount="indefinite" /></circle><text x="167.7" y="155" font-family="'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="600" fill="#111827">JavaScript</text><text x="167.7" y="171" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" fill="#57606A">38.4%</text>
+  <circle cx="301.3" cy="150" r="5.5" fill="#D0C2FF"><animate attributeName="r" values="5.0;6.8;5.0" dur="3.0s" begin="0.64s" repeatCount="indefinite" /></circle><text x="314.3" y="155" font-family="'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="600" fill="#111827">PHP</text><text x="314.3" y="171" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" fill="#57606A">7.1%</text>
+  <circle cx="448.0" cy="150" r="5.5" fill="#FF6A2B"><animate attributeName="r" values="5.0;6.8;5.0" dur="3.0s" begin="0.96s" repeatCount="indefinite" /></circle><text x="461.0" y="155" font-family="'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="600" fill="#111827">CSS</text><text x="461.0" y="171" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" fill="#57606A">4.7%</text>
+  <circle cx="594.7" cy="150" r="5.5" fill="#0C21F5"><animate attributeName="r" values="5.0;6.8;5.0" dur="3.0s" begin="1.28s" repeatCount="indefinite" /></circle><text x="607.7" y="155" font-family="'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="600" fill="#111827">Python</text><text x="607.7" y="171" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" fill="#57606A">2.4%</text>
+  <circle cx="741.3" cy="150" r="5.5" fill="#5EEAD4"><animate attributeName="r" values="5.0;6.8;5.0" dur="3.0s" begin="1.60s" repeatCount="indefinite" /></circle><text x="754.3" y="155" font-family="'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="600" fill="#111827">Other</text><text x="754.3" y="171" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" fill="#57606A">6.4%</text>
 </svg>
