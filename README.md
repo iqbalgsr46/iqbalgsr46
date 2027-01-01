@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/iqbalgsr46/iqbalgsr46/wrapped/hero-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/iqbalgsr46/iqbalgsr46/wrapped/hero-light.svg" />
-    <img alt="Iqbaal's 2026 GitHub Wrapped — Frontend &amp; Fullstack Next.js Developer. Subang, Indonesia." src="https://raw.githubusercontent.com/iqbalgsr46/iqbalgsr46/wrapped/hero-dark.svg" width="880" />
+    <img alt="My 2026 GitHub Wrapped — Frontend &amp; Fullstack Next.js Developer. Subang, Indonesia." src="https://raw.githubusercontent.com/iqbalgsr46/iqbalgsr46/wrapped/hero-dark.svg" width="880" />
   </picture>
 </p>
 
