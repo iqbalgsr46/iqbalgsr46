@@ -626,22 +626,23 @@ def build_stats(stats, font_css, is_dark):
     peak_idx = monthly.index(max_m)
     month_letters = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"]
 
-    chart_x, chart_w, bar_w, base_y, max_bar_h = 34, 496, 27, 204, 148
+    # Bar chart sits cleanly on the right of the big number so even Jan/Feb peak bars never overlap the digits
+    chart_x, chart_w, bar_w, base_y, max_bar_h = 232, 304, 18, 204, 134
     slot = chart_w / 12
     bars = []
     for i, val in enumerate(monthly):
-        h = max(6, round(val / max_m * max_bar_h)) if val > 0 else 3
+        h = max(6, round(val / max_m * max_bar_h)) if val > 0 else 4
         bx = round(chart_x + i * slot + (slot - bar_w) / 2, 1)
         by = base_y - h
         fill_attr = f'fill="{ink}"' if i == peak_idx else f'fill="{ink}" fill-opacity="0.28"'
         delay = f"{i * 0.04:.2f}s"
         bars.append(
-            f'    <rect x="{bx}" y="{by}" width="{bar_w}" height="{h}" rx="5" {fill_attr}>'
+            f'    <rect x="{bx}" y="{by}" width="{bar_w}" height="{h}" rx="4" {fill_attr}>'
             f'<animate attributeName="y" values="{base_y};{by}" dur="0.7s" begin="{delay}" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1" />'
             f'<animate attributeName="height" values="0;{h}" dur="0.7s" begin="{delay}" fill="freeze" calcMode="spline" keySplines="0.22 1 0.36 1" keyTimes="0;1" />'
             + (f'<animate attributeName="opacity" values="1;0.82;1" dur="2.6s" begin="1.2s" repeatCount="indefinite" />' if i == peak_idx else '')
             + f'</rect>'
-            f'<text x="{round(bx + bar_w / 2, 1)}" y="226" text-anchor="middle" font-family="{MONO_FONT}" font-size="11.5" fill="#1C2108">{month_letters[i]}</text>'
+            f'<text x="{round(bx + bar_w / 2, 1)}" y="226" text-anchor="middle" font-family="{MONO_FONT}" font-size="11" fill="#1C2108">{month_letters[i]}</text>'
         )
 
     cur_streak = stats["current_streak"]
@@ -650,8 +651,8 @@ def build_stats(stats, font_css, is_dark):
     streak_word = "day in a row" if longest == 1 else "days in a row"
     total_c = stats["total_contributions"]
     total_c_fmt = f"{total_c:,}"
-    # Adjust font size if total reaches 4+ digits so it never approaches the July/Aug bars
-    total_fs = 76 if total_c >= 1000 else 90
+    # Keep number crisp inside x=28..216 across 1 to 5+ digits
+    total_fs = 66 if len(total_c_fmt) >= 5 else (78 if len(total_c_fmt) == 4 else 94)
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}" role="img" aria-label="{stats['year']} GitHub stats: {total_c_fmt} contributions, {longest}-day streak, best month {stats['best_month']}, best day {stats['best_day']}, {stats['total_stars']} stars">
   <title>{stats['year']} GitHub Wrapped Stats</title>{font_css}
@@ -672,7 +673,8 @@ def build_stats(stats, font_css, is_dark):
   <rect x="0" y="28" width="564" height="220" rx="24" fill="{lime}" />
   <rect x="0" y="28" width="564" height="220" rx="24" fill="url(#hatchCard)" />
   <text x="32" y="64" font-family="{MONO_FONT}" font-size="13" font-weight="500" letter-spacing="1.6" fill="#1C2108">CONTRIBUTIONS</text>
-  <text x="28" y="144" font-family="{DISPLAY_FONT}" font-size="{total_fs}" font-weight="800" letter-spacing="-2.4" fill="{ink}">{total_c_fmt}</text>
+  <text x="28" y="156" font-family="{DISPLAY_FONT}" font-size="{total_fs}" font-weight="800" letter-spacing="-2.4" fill="{ink}">{total_c_fmt}</text>
+  <text x="32" y="224" font-family="{MONO_FONT}" font-size="11.5" font-weight="500" letter-spacing="1.0" fill="#1C2108">IN {stats['year']}</text>
 {chr(10).join(bars)}
 {sheen_sweep("stClip0", "stSheenW", 0, 28, 564, 220, "6.4s", "0.4s", 140)}
 
