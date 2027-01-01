@@ -238,6 +238,19 @@ def fetch_all_repos(username, token=None):
     return repos
 
 
+def fetch_avatar_data_uri(avatar_url, timeout=15):
+    if not avatar_url:
+        return None
+    sep = "&" if "?" in avatar_url else "?"
+    url = f"{avatar_url}{sep}s=160"
+    req = urllib.request.Request(url, headers={"User-Agent": "iqbalgsr46-wrapped-generator/2.2"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        raw = resp.read()
+        ctype = (resp.headers.get("Content-Type") or "image/png").split(";")[0].strip()
+    b64 = base64.b64encode(raw).decode("ascii")
+    return f"data:{ctype};base64,{b64}"
+
+
 def fetch_stats(username, token=None, private_token=None):
     year = NOW_WIB.year
     today_date = NOW_WIB.date()
@@ -251,6 +264,11 @@ def fetch_stats(username, token=None, private_token=None):
             accept="application/vnd.github+json",
         )
     )
+    avatar_data_uri = None
+    try:
+        avatar_data_uri = fetch_avatar_data_uri(user.get("avatar_url"))
+    except Exception as exc:
+        print(f"WARN: could not fetch avatar: {exc}")
     repos = fetch_all_repos(username, token=token or private_token)
 
     # Real language byte breakdown across non-fork owned repos
@@ -405,6 +423,7 @@ def fetch_stats(username, token=None, private_token=None):
     return {
         "username": username,
         "year": year,
+        "avatar_data_uri": avatar_data_uri,
         "updated_wib": f"{NOW_WIB.day:02d} {MONTH_UPPER[NOW_WIB.month - 1]} {NOW_WIB.year} {NOW_WIB.hour:02d}:{NOW_WIB.minute:02d} WIB",
         "public_repos": user.get("public_repos", len(repos)),
         "followers": user.get("followers", 0),
@@ -533,9 +552,31 @@ def build_hero(stats, font_css, is_dark):
     eyebrow_col = "#DCFF4E" if is_dark else "#4A6B00"
     year_col = "#DDFF45" if is_dark else "#0C21F5"
     tagline_col = "#E6EDF3" if is_dark else "#24292F"
+    ring_col = "#DDFF45" if is_dark else "#0C21F5"
+    bg_gap = "#0D1117" if is_dark else "#FFFFFF"
     lime, pink, cobalt = "#DDFB3F", "#FF68B6", "#0C21F5"
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}" role="img" aria-label="My {stats['year']} GitHub Wrapped">
+    avatar_uri = stats.get("avatar_data_uri")
+    if avatar_uri:
+        # Circular avatar flush with left edge, vertically aligned with "My"
+        acx, acy, ar = 48, 118, 32
+        avatar_clip_def = f'\n    <clipPath id="heroAvatarClip"><circle cx="{acx}" cy="{acy}" r="{ar}" /></clipPath>'
+        avatar_markup = (
+            f'\n    <circle cx="{acx}" cy="{acy}" r="{ar + 4.5}" fill="none" stroke="{ring_col}" stroke-width="2.5" stroke-opacity="0.85">'
+            f'<animate attributeName="stroke-opacity" values="0.9;0.45;0.9" dur="3.4s" repeatCount="indefinite" />'
+            f'</circle>'
+            f'\n    <circle cx="{acx}" cy="{acy}" r="{ar + 1.5}" fill="{bg_gap}" />'
+            f'\n    <image href="{avatar_uri}" xlink:href="{avatar_uri}" '
+            f'x="{acx - ar}" y="{acy - ar}" width="{ar * 2}" height="{ar * 2}" '
+            f'clip-path="url(#heroAvatarClip)" preserveAspectRatio="xMidYMid slice" />'
+        )
+        my_x = 96
+    else:
+        avatar_clip_def = ""
+        avatar_markup = ""
+        my_x = 12
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}" role="img" aria-label="My {stats['year']} GitHub Wrapped">
   <title>My {stats['year']} GitHub Wrapped</title>{font_css}
   <defs>
     <pattern id="hatchLime" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
@@ -543,7 +584,7 @@ def build_hero(stats, font_css, is_dark):
     </pattern>
     <clipPath id="heroClip">
       <rect x="0" y="18" width="{WIDTH}" height="{height - 18}" />
-    </clipPath>
+    </clipPath>{avatar_clip_def}
   </defs>
 {story_bar(0, is_dark)}
   <g clip-path="url(#heroClip)">
@@ -565,8 +606,8 @@ def build_hero(stats, font_css, is_dark):
       </path>
       <animateTransform attributeName="transform" type="rotate" values="-10;10;-10" additive="sum" dur="5.2s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0;0.5;1" />
     </g>
-    <text x="16" y="72" font-family="{MONO_FONT}" font-size="13.5" font-weight="500" letter-spacing="2.2" fill="{eyebrow_col}">GITHUB WRAPPED &#183; @{stats['username'].upper()}</text>
-    <text x="12" y="148" font-family="{DISPLAY_FONT}" font-size="84" font-weight="800" letter-spacing="-2.2" fill="{text_primary}">My</text>
+    <text x="16" y="72" font-family="{MONO_FONT}" font-size="13.5" font-weight="500" letter-spacing="2.2" fill="{eyebrow_col}">GITHUB WRAPPED &#183; @{stats['username'].upper()}</text>{avatar_markup}
+    <text x="{my_x}" y="148" font-family="{DISPLAY_FONT}" font-size="84" font-weight="800" letter-spacing="-2.2" fill="{text_primary}">My</text>
     <text x="12" y="226" font-family="{DISPLAY_FONT}" font-size="84" font-weight="800" letter-spacing="-2.2" fill="{year_col}">{stats['year']}</text>
     <text x="12" y="304" font-family="{DISPLAY_FONT}" font-size="84" font-weight="800" letter-spacing="-2.2" fill="{text_primary}">Wrapped</text>
     <text x="16" y="352" font-family="{DISPLAY_FONT}" font-size="18.5" font-weight="600" letter-spacing="-0.2" fill="{tagline_col}">Frontend &amp; Fullstack Next.js Developer. Subang, Indonesia.</text>
@@ -1157,7 +1198,7 @@ def main():
     )
 
     with open(os.path.join(args.out_dir, "stats.json"), "w", encoding="utf-8", newline="\n") as f:
-        json.dump(stats, f, indent=2)
+        json.dump({k: v for k, v in stats.items() if k != "avatar_data_uri"}, f, indent=2)
 
     for dark in (True, False):
         suffix = "dark" if dark else "light"
