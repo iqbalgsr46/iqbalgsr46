@@ -52,7 +52,7 @@
   <path d="M 480.0,116.2 L 481.5,120.0 L 485.5,120.2 L 482.4,122.8 L 483.4,126.7 L 480.0,124.5 L 476.6,126.7 L 477.6,122.8 L 474.5,120.2 L 478.5,120.0 Z" fill="#DDFB3F" />
   <text x="496" y="126" text-anchor="middle" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="500" fill="#DDFB3F">1</text>
   <text x="26" y="172" font-family="'Bricolage Grotesque', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="29" font-weight="800" letter-spacing="-0.8" fill="#0D0E0A">HSRI-OT</text>
-  <text x="26" y="208" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.2" font-weight="500" fill="#1F2606">TypeScript · 725 KB · 01 Jan 2027</text>
+  <text x="26" y="208" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.2" font-weight="500" fill="#1F2606">TypeScript · 731 KB · 01 Jan 2027</text>
   <g clip-path="url(#projCardClip0)" pointer-events="none"><g transform="translate(0 88)"><rect x="-150" y="-10" width="110" height="168" fill="url(#projSheenW)" transform="skewX(-18)"><animate attributeName="x" values="-150;629;629" keyTimes="0;0.34;1" dur="6.6s" begin="0.0s" repeatCount="indefinite" calcMode="spline" keySplines="0.33 0 0.2 1;0 0 1 1" /></rect></g></g>
   <rect x="554" y="88" width="326" height="148" rx="26" fill="#FF68B6" />
   <g clip-path="url(#projCardClip1)"><circle cx="868" cy="236" r="72" fill="#FF9AD0" fill-opacity="0.55"><animate attributeName="r" values="66;78;66" dur="6.2s" repeatCount="indefinite" /></circle></g>
@@ -86,6 +86,6 @@
   <g clip-path="url(#projCardClip3)" pointer-events="none"><g transform="translate(496 254)"><rect x="-150" y="-10" width="110" height="152" fill="url(#projSheenW)" transform="skewX(-18)"><animate attributeName="x" values="-150;471;471" keyTimes="0;0.34;1" dur="9.3s" begin="3.3s" repeatCount="indefinite" calcMode="spline" keySplines="0.33 0 0.2 1;0 0 1 1" /></rect></g></g>
   <circle cx="8" cy="410" r="4" fill="none" stroke="#00E664" stroke-width="1.5" opacity="0.8"><animate attributeName="r" values="4;12" dur="2.1s" repeatCount="indefinite" /><animate attributeName="opacity" values="0.75;0" dur="2.1s" repeatCount="indefinite" /></circle>
   <circle cx="8" cy="410" r="4" fill="#00E664"><animate attributeName="opacity" values="1;0.45;1" dur="2.1s" repeatCount="indefinite" /></circle>
-  <text x="20" y="414" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.8" font-weight="500" letter-spacing="0.9" fill="#9DA7B3">LIVE SYNC &#183; UPDATED 01 JAN 2027 22:21 WIB &#183; AUTO-REFRESH EVERY 30M</text>
+  <text x="20" y="414" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.8" font-weight="500" letter-spacing="0.9" fill="#9DA7B3">LIVE SYNC &#183; UPDATED 02 JAN 2027 00:57 WIB &#183; AUTO-REFRESH EVERY 30M</text>
   <text x="878" y="414" text-anchor="end" font-family="'JetBrains Mono', Consolas, monospace" font-size="10.8" font-weight="500" letter-spacing="0.9" fill="#9DA7B3">@IQBALGSR46</text>
 </svg>
