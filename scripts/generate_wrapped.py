@@ -535,8 +535,8 @@ def build_hero(stats, font_css, is_dark):
     tagline_col = "#E6EDF3" if is_dark else "#24292F"
     lime, pink, cobalt = "#DDFB3F", "#FF68B6", "#0C21F5"
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}" role="img" aria-label="Iqbaal's {stats['year']} GitHub Wrapped">
-  <title>Iqbaal's {stats['year']} GitHub Wrapped</title>{font_css}
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}" role="img" aria-label="My {stats['year']} GitHub Wrapped">
+  <title>My {stats['year']} GitHub Wrapped</title>{font_css}
   <defs>
     <pattern id="hatchLime" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-32)">
       <line x1="0" y1="0" x2="0" y2="6" stroke="#0D0E0A" stroke-width="1.6" stroke-opacity="0.08" />
@@ -566,7 +566,7 @@ def build_hero(stats, font_css, is_dark):
       <animateTransform attributeName="transform" type="rotate" values="-10;10;-10" additive="sum" dur="5.2s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" keyTimes="0;0.5;1" />
     </g>
     <text x="16" y="72" font-family="{MONO_FONT}" font-size="13.5" font-weight="500" letter-spacing="2.2" fill="{eyebrow_col}">GITHUB WRAPPED &#183; @{stats['username'].upper()}</text>
-    <text x="12" y="148" font-family="{DISPLAY_FONT}" font-size="84" font-weight="800" letter-spacing="-2.2" fill="{text_primary}">Iqbaal&#8217;s</text>
+    <text x="12" y="148" font-family="{DISPLAY_FONT}" font-size="84" font-weight="800" letter-spacing="-2.2" fill="{text_primary}">My</text>
     <text x="12" y="226" font-family="{DISPLAY_FONT}" font-size="84" font-weight="800" letter-spacing="-2.2" fill="{year_col}">{stats['year']}</text>
     <text x="12" y="304" font-family="{DISPLAY_FONT}" font-size="84" font-weight="800" letter-spacing="-2.2" fill="{text_primary}">Wrapped</text>
     <text x="16" y="352" font-family="{DISPLAY_FONT}" font-size="18.5" font-weight="600" letter-spacing="-0.2" fill="{tagline_col}">Frontend &amp; Fullstack Next.js Developer. Subang, Indonesia.</text>
